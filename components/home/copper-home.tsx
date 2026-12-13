@@ -45,7 +45,7 @@ export default function CopperHome({ products }: { products: HomeProducts | null
     <SiteHeader/>
 
     <section className={styles.hero} aria-labelledby="hero-title">
-      <Image src="/woo-home/copper-editorial.webp" alt="Pure copper magnetic link bracelet and copper cuff on warm stone" fill priority sizes="100vw" className={styles.heroImage} />
+      <Image src="/woo-home/copper-editorial.webp" alt="Pure copper magnetic link bracelet and copper cuff on warm stone" fill priority fetchPriority="high" sizes="100vw" className={styles.heroImage} />
       <div className={styles.heroShade} />
       <div className={styles.heroContent}><h1 id="hero-title" className={styles.eyebrow}>Copper magnetic bracelets for men &amp; women</h1><p className={styles.heroTitle}>Pure copper.<br/><em>Real character.</em></p><p className={styles.heroCopy}>Classic link bracelets and open copper cuffs,<br className={styles.desktopBreak}/> made in solid copper to wear every day.</p><a href="#collection" className={styles.primary}>Shop bracelets <Arrow /></a><a href="#copper" className={styles.textLink}>Get to know copper <span aria-hidden="true">↓</span></a></div>
       <div className={styles.heroFoot}><span>WARM BY NATURE. DISTINCTLY YOURS.</span><span>01 / THE EVERYDAY EDIT</span></div>
@@ -101,7 +101,7 @@ export default function CopperHome({ products }: { products: HomeProducts | null
 
 function CollectionCard({ item, index }: { item: HomeProduct; index: number }) {
   return <article className={styles.product}>
-    <Link href={`/products/${item.slug}`} className={styles.productImage}>{item.image ? <ProductListImage src={item.image} secondarySrc={item.secondaryImage} alt={item.alt} sizes="(max-width:640px) 90vw,30vw"/> : <span className={styles.bestSellerFallback}>V</span>}<span className={styles.productIndex}>{String(index + 1).padStart(2, "0")}</span><span className={styles.quickView}>View details <Arrow /></span></Link>
+    <Link href={`/products/${item.slug}`} className={styles.productImage}>{item.image ? <ProductListImage src={item.image} secondarySrc={item.secondaryImage} alt={item.alt} sizes="(max-width:360px) 90vw,(max-width:640px) 46vw,30vw"/> : <span className={styles.bestSellerFallback}>V</span>}<span className={styles.productIndex}>{String(index + 1).padStart(2, "0")}</span><span className={styles.quickView}>View details <Arrow /></span></Link>
     <div className={styles.productInfo}><div><p>{item.type}</p><h3><Link href={`/products/${item.slug}`}>{item.name}</Link></h3><p className={styles.productPrice}>{item.price.from && <small>From </small>}<strong>{item.price.current}</strong>{item.price.original && <del>{item.price.original}</del>}</p></div></div>
   </article>
 }

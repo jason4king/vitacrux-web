@@ -33,7 +33,7 @@ export default function SiteHeader() {
       <button className={styles.announcementToggle} type="button" aria-label={announcementPaused ? "Resume announcements" : "Pause announcements"} onClick={() => setAnnouncementPaused(!announcementPaused)}><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">{announcementPaused ? <path d="M4 2 13 8 4 14z"/> : <path d="M4 2h3v12H4zM10 2h3v12h-3z"/>}</svg></button>
     </div>
     <header className={styles.header}>
-      <a href="/" className={styles.logo} aria-label="Vitacrux home">VITA<span>CRUX</span><small>COPPER · CHARACTER · FAITH</small></a>
+      <a href="/" className={styles.logo}>VITA<span>CRUX</span><small>COPPER · CHARACTER · FAITH</small></a>
       <nav className={styles.desktopNav} aria-label="Main navigation">{navigation.map(item => <Link key={item.label} href={item.href} aria-current={pathname === item.href || (item.href === "/blog" && pathname.startsWith("/blog/")) ? "page" : undefined}>{item.label}</Link>)}</nav>
       <details className={styles.mobileMenu}><summary>Menu <span>＋</span></summary><nav aria-label="Mobile navigation">{navigation.map(item => <Link key={item.label} href={item.href}>{item.label}</Link>)}</nav></details>
       <div className={styles.headerActions} aria-label="Store tools">
