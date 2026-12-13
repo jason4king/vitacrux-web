@@ -70,7 +70,7 @@ export const supportPages: Record<string, SupportPage> = {
     ], action: { label: "Email customer support", subject: "Vitacrux customer support" },
   },
   "about-us": {
-    title: "Copper. Character. Connection.", eyebrow: "ABOUT VITACRUX", intro: "Warm copper tones, considered details, and jewelry that feels personal.", kind: "about",
+    title: "Copper. Character. Faith.", eyebrow: "ABOUT VITACRUX", intro: "Warm copper tones, considered details, and jewelry that feels personal.", kind: "about",
     sections: [
       { id: "style", title: "Character in the details", text: "Vitacrux brings copper magnetic jewelry together in one place, with a focus on wearable finishes and distinctive link designs. Our collection is for people who appreciate the warmth and changing character of copper." },
       { id: "choice", title: "A clear way to choose", text: "We want the practical details to be easy to find: product images, available colors, materials, fit, and price. Our care and sizing guides help you look after the piece you choose." },
