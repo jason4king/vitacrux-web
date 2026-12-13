@@ -38,7 +38,7 @@ export default function CopperHome({ products }: { products: HomeProducts | null
     <section className={styles.hero} aria-labelledby="hero-title">
       <Image src="/woo-home/copper-editorial.png" alt="Copper link and cuff bracelets on warm stone" fill priority sizes="100vw" className={styles.heroImage} />
       <div className={styles.heroShade} />
-      <div className={styles.heroContent}><p className={styles.eyebrow}>THE COPPER COLLECTION</p><h1 id="hero-title">Pure copper.<br/><em>Real character.</em></h1><p className={styles.heroCopy}>Magnetic jewelry with a warmer point of view.<br className={styles.desktopBreak}/> Discover copper pieces for your everyday rhythm.</p><a href="#collection" className={styles.primary}>Explore the collection <Arrow /></a><a href="#copper" className={styles.textLink}>Get to know copper <span>↗</span></a></div>
+      <div className={styles.heroContent}><p className={styles.eyebrow}>THE COPPER COLLECTION</p><h1 id="hero-title">Pure copper.<br/><em>Real character.</em></h1><p className={styles.heroCopy}>Copper magnetic bracelets for men and women —<br className={styles.desktopBreak}/> classic links and open cuffs, made to wear every day.</p><a href="#collection" className={styles.primary}>Shop bracelets <Arrow /></a><a href="#copper" className={styles.textLink}>Get to know copper <span aria-hidden="true">↓</span></a></div>
       <div className={styles.heroFoot}><span>WARM BY NATURE. DISTINCTLY YOURS.</span><span>01 / THE EVERYDAY EDIT</span></div>
     </section>
 
