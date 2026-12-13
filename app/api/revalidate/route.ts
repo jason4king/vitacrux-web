@@ -19,14 +19,17 @@ async function purgeCloudflare() {
   const zone = process.env.CLOUDFLARE_ZONE_ID, token = process.env.CLOUDFLARE_PURGE_TOKEN
   if (!zone || !token) return "skipped"
   const hosts = (process.env.CLOUDFLARE_PURGE_HOSTS ?? "vitacrux.com,www.vitacrux.com").split(",").map(host => host.trim()).filter(Boolean)
-  const response = await fetch(`https://api.cloudflare.com/client/v4/zones/${encodeURIComponent(zone)}/purge_cache`, {
+  const purge = (body: unknown) => fetch(`https://api.cloudflare.com/client/v4/zones/${encodeURIComponent(zone)}/purge_cache`, {
     method: "POST",
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ hosts }),
+    body: JSON.stringify(body),
     cache: "no-store",
     signal: AbortSignal.timeout(10000),
   }).catch(() => null)
-  return response?.ok ? "purged" : "failed"
+  // Purging only the storefront hosts keeps the R2 image cache warm; fall back to a full purge
+  // if the account cannot purge by hostname.
+  if ((await purge({ hosts }))?.ok) return "purged"
+  return (await purge({ purge_everything: true }))?.ok ? "purged" : "failed"
 }
 
 export async function POST(request: Request) {
