@@ -8,11 +8,17 @@ import SiteHeader from "./site-header"
 import ProductListImage from "@/components/product-list-image"
 import type { HomeProduct, HomeProducts, HomeProductStyle } from "@/lib/woo/home-products"
 
-const styleTabs: { label: string; style: HomeProductStyle | null }[] = [
+type CollectionFilter = HomeProductStyle | "faith" | null
+const styleTabs: { label: string; style: CollectionFilter }[] = [
   { label: "All styles", style: null },
   { label: "Link bracelets", style: "link" },
   { label: "Cuff bracelets", style: "cuff" },
+  { label: "Faith Collection", style: "faith" },
 ]
+function matchesFilter(item: HomeProduct, filter: CollectionFilter) {
+  if (filter === "faith") return item.faith
+  return item.bracelet && (filter === null || item.style === filter)
+}
 const collectionLimit = 6
 
 function Arrow({ diagonal = false }: { diagonal?: boolean }) {
@@ -27,10 +33,10 @@ function DetailIcon({ kind }: { kind: "copper" | "magnet" | "fit" }) {
 export default function CopperHome({ products }: { products: HomeProducts | null }) {
   const bestSellers = products?.bestSellers ?? null
   const [bestSellerTab, setBestSellerTab] = useState<"men" | "women">("men")
-  const [filter, setFilter] = useState<HomeProductStyle | null>(null)
+  const [filter, setFilter] = useState<CollectionFilter>(null)
   const collection = products?.collection ?? []
-  const tabs = styleTabs.filter(tab => tab.style === null || collection.some(item => item.style === tab.style))
-  const visible = collection.filter(item => filter === null || item.style === filter).slice(0, collectionLimit)
+  const tabs = styleTabs.filter(tab => tab.style === null || collection.some(item => matchesFilter(item, tab.style)))
+  const visible = collection.filter(item => matchesFilter(item, filter)).slice(0, collectionLimit)
   return <main className={styles.root} id="top">
     <a href="#collection" className={styles.skip}>Skip to collection</a>
     <SiteHeader/>
@@ -66,7 +72,7 @@ export default function CopperHome({ products }: { products: HomeProducts | null
         <div className={styles.tabs} role="group" aria-label="Filter bracelet styles">{tabs.map(tab => <button key={tab.label} type="button" aria-pressed={tab.style === filter} onClick={() => setFilter(tab.style)} className={tab.style === filter ? styles.activeTab : ""}>{tab.label}</button>)}</div>
         <div className={styles.products} aria-live="polite">{visible.map((item, index) => <CollectionCard key={item.id} item={item} index={index} />)}</div>
       </> : <p className={styles.collectionEmpty}>{products ? "New pieces are on their way." : "Our collection is temporarily unavailable. Please try again shortly."}</p>}
-      <Link href="/collections" className={styles.collectionAll}>Shop all collections <Arrow /></Link>
+      {filter === "faith" ? <Link href="/collections/faith-collection" className={styles.collectionAll}>Shop the Faith Collection <Arrow /></Link> : <Link href="/collections" className={styles.collectionAll}>Shop all collections <Arrow /></Link>}
     </section>
 
     <section id="copper" className={styles.story} aria-labelledby="copper-title"><div className={styles.storyPhoto} role="img" aria-label="A copper bracelet worn with natural linen"><span>THE BEAUTY IS IN THE EVERYDAY.</span></div><div className={styles.storyContent}><p className={styles.eyebrow}>MORE THAN A FINISH</p><h2 id="copper-title">A metal with<br/><em>a little more soul.</em></h2><p>Copper brings warmth to the things we wear. Its rich color and evolving patina make it a material with character — and a natural starting point for Vitacrux.</p><p>Our focus is simple: pure copper magnetic jewelry, thoughtful details, and style that feels at home in your day.</p><a href="#details" className={styles.underlined}>Discover the details <Arrow /></a></div></section>
