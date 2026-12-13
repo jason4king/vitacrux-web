@@ -18,7 +18,7 @@ export default async function HomePage() {
   const structured = {
     "@context": "https://schema.org",
     "@graph": [
-      { "@type": "Organization", "@id": `${home}#organization`, name: "Vitacrux", url: home, logo: new URL("/apple-icon.png", siteUrl).href, email: "service@vitacrux.com", slogan: "Copper · Character · Faith" },
+      { "@type": "Organization", "@id": `${home}#organization`, name: "Vitacrux", url: home, logo: new URL("/logo-512.png", siteUrl).href, email: "service@vitacrux.com", slogan: "Copper · Character · Faith" },
       { "@type": "WebSite", "@id": `${home}#website`, name: "Vitacrux", url: home, publisher: { "@id": `${home}#organization` }, inLanguage: "en-US" },
     ],
   }
