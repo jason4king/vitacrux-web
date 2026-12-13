@@ -88,7 +88,7 @@ export default function CopperHome() {
       <details><summary>Where can I see the current test product?<span>＋</span></summary><p>This homepage is a design concept. The separate <Link href="/shop">local WooCommerce product preview</Link> shows the current backend data and linked R2 images.</p></details>
     </div></section>
 
-    
+
 
     <dialog ref={dialog} className={styles.dialog} aria-labelledby="style-title" onClick={event => { if (event.target === event.currentTarget) dialog.current?.close() }}>
       <button type="button" className={styles.close} aria-label="Close style preview" onClick={() => dialog.current?.close()}>×</button>
