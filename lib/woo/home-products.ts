@@ -14,6 +14,7 @@ export type HomeProduct = {
   style: HomeProductStyle
   bracelet: boolean
   faith: boolean
+  hematite: boolean
   type: string
   price: { current: string; original: string | null; from: boolean }
 }
@@ -22,6 +23,7 @@ export type HomeProducts = { bestSellers: HomeBestSellers; collection: HomeProdu
 
 const braceletCategory = "copper-magnetic-bracelets"
 const faithCategory = "faith-collection"
+const hematiteCategory = "magnetic-hematite-bracelets"
 const inCategory = (product: CatalogProduct, slug: string) => !!product.productCategories?.nodes.some(category => category.slug === slug)
 
 function toHomeProduct(product: CatalogProduct): HomeProduct {
@@ -39,20 +41,22 @@ function toHomeProduct(product: CatalogProduct): HomeProduct {
     style,
     bracelet: slugs.includes(braceletCategory),
     faith: slugs.includes(faithCategory),
-    type: style === "link" ? "Link bracelet" : style === "cuff" ? "Cuff bracelet" : slugs.includes("rosaries") ? "Rosary" : "Copper bracelet",
+    hematite: slugs.includes(hematiteCategory),
+    type: style === "link" ? "Link bracelet" : style === "cuff" ? "Cuff bracelet" : slugs.includes("rosaries") ? "Rosary" : slugs.includes(hematiteCategory) ? "Hematite bracelet" : "Copper bracelet",
     price: { current: price.current, original: price.original, from: price.from },
   }
 }
 
 // No sales history yet: products marked "Featured" in WooCommerce lead,
 // then the rest of the catalog fills each tab in its default order.
-// The collection section lists the remaining bracelets plus Faith Collection pieces
-// (including rosaries) so the two sections don't repeat.
+// Best sellers stay copper-only. The collection section lists the remaining copper
+// bracelets, magnetic hematite bracelets and Faith Collection pieces (including
+// rosaries) so the two sections don't repeat.
 export async function readHomeProducts(bestSellerLimit = 3): Promise<HomeProducts | null> {
   const catalog = await readAudienceProducts().catch(() => null)
   if (!catalog) return null
   const pool = catalog
-    .filter(product => product.slug && product.stockStatus !== "OUT_OF_STOCK" && (inCategory(product, braceletCategory) || inCategory(product, faithCategory)))
+    .filter(product => product.slug && product.stockStatus !== "OUT_OF_STOCK" && [braceletCategory, faithCategory, hematiteCategory].some(slug => inCategory(product, slug)))
     .map((product, index) => ({ product, index }))
     .sort((a, b) => Number(!!b.product.featured) - Number(!!a.product.featured) || a.index - b.index)
     .map(({ product }) => product)

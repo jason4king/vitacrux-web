@@ -8,7 +8,7 @@ import { CollectionsShell } from "./shell"
 import AutoFilterForm from "./auto-filter-form"
 import styles from "./audience.module.css"
 
-type AudienceCopy = { title: string; seoTitle?: string; description: string; intro: string; about?: { heading: string; paragraphs: string[] } }
+type AudienceCopy = { title: string; seoTitle?: string; description: string; intro: string; about?: { heading: string; paragraphs: string[] }; hematite: string }
 // Men's copy targets "copper bracelet(s) for men", "mens copper bracelet" and
 // "magnetic bracelets for men". Describe material and fit only — no health claims.
 export const audienceCopy: Record<"men" | "women", AudienceCopy> = {
@@ -24,11 +24,13 @@ export const audienceCopy: Record<"men" | "women", AudienceCopy> = {
         "Choose a link bracelet for a structured, watch-style wristband that is sized by removing links, or an open cuff — a copper bangle that slips on from the side and can be gently adjusted. Each product page lists the wearable length, width and magnet details.",
       ],
     },
+    hematite: "Prefer a darker look? Our magnetic hematite bracelets for men pair polished dark-gray hematite beads with a clean, minimal finish.",
   },
   women: {
     title: "Women’s Copper Magnetic Jewelry",
     description: "Shop Vitacrux copper magnetic jewelry for women. Browse bracelets, compare colors and prices, and find your everyday style.",
     intro: "Copper pieces for your everyday style. Find your fit, finish and favorite silhouette.",
+    hematite: "Looking for something beaded? Our magnetic hematite bracelets for women feature polished dark-gray hematite beads with a soft metallic shine.",
   },
 }
 
@@ -43,6 +45,8 @@ export default async function AudienceCollection({ audience, params }: { audienc
   const base = `/collections/${audience}`
   const catalog = await readAudienceProducts().catch(() => null)
   const products = catalog?.filter(product => matchesAudience(product, audience)) ?? []
+  // Hematite pieces also appear on these copper-titled pages, so introduce them once any are listed.
+  const hasHematite = products.some(product => product.productCategories?.nodes.some(category => category.slug === "magnetic-hematite-bracelets"))
   // Product type filter lists only product-type categories, not theme collections such as Faith Collection.
   const categories = [...new Map(products.flatMap(product => product.productCategories?.nodes ?? []).filter(category => !collectionCopy[category.slug]?.theme).map(category => [category.slug, category])).values()]
   const colors = [...new Set(products.flatMap(productColors))].sort()
@@ -87,5 +91,6 @@ export default async function AudienceCollection({ audience, params }: { audienc
       </section>
     </div>
     {copy.about && <section className={styles.about} aria-labelledby="audience-about"><h2 id="audience-about">{copy.about.heading}</h2>{copy.about.paragraphs.map(text => <p key={text}>{text}</p>)}</section>}
+    {hasHematite && <section className={styles.about} aria-labelledby="audience-hematite"><h2 id="audience-hematite">Magnetic hematite bracelets</h2><p>{copy.hematite} <Link href="/collections/magnetic-hematite-bracelets">Shop magnetic hematite bracelets</Link></p></section>}
   </CollectionsShell>
 }

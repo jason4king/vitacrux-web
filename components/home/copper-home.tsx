@@ -8,16 +8,19 @@ import SiteHeader from "./site-header"
 import ProductListImage from "@/components/product-list-image"
 import type { HomeProduct, HomeProducts, HomeProductStyle } from "@/lib/woo/home-products"
 
-type CollectionFilter = HomeProductStyle | "faith" | null
+type CollectionFilter = HomeProductStyle | "faith" | "hematite" | null
 const styleTabs: { label: string; style: CollectionFilter }[] = [
   { label: "All styles", style: null },
   { label: "Link bracelets", style: "link" },
   { label: "Cuff bracelets", style: "cuff" },
+  { label: "Magnetic hematite", style: "hematite" },
   { label: "Faith Collection", style: "faith" },
 ]
 function matchesFilter(item: HomeProduct, filter: CollectionFilter) {
   if (filter === "faith") return item.faith
-  return item.bracelet && (filter === null || item.style === filter)
+  if (filter === "hematite") return item.hematite
+  if (filter === null) return item.bracelet || item.hematite
+  return item.bracelet && item.style === filter
 }
 const collectionLimit = 6
 
@@ -72,7 +75,7 @@ export default function CopperHome({ products }: { products: HomeProducts | null
         <div className={styles.tabs} role="group" aria-label="Filter bracelet styles">{tabs.map(tab => <button key={tab.label} type="button" aria-pressed={tab.style === filter} onClick={() => setFilter(tab.style)} className={tab.style === filter ? styles.activeTab : ""}>{tab.label}</button>)}</div>
         <div className={styles.products} aria-live="polite">{visible.map((item, index) => <CollectionCard key={item.id} item={item} index={index} />)}</div>
       </> : <p className={styles.collectionEmpty}>{products ? "New pieces are on their way." : "Our collection is temporarily unavailable. Please try again shortly."}</p>}
-      {filter === "faith" ? <Link href="/collections/faith-collection" className={styles.collectionAll}>Shop the Faith Collection <Arrow /></Link> : <Link href="/collections" className={styles.collectionAll}>Shop all collections <Arrow /></Link>}
+      {filter === "faith" ? <Link href="/collections/faith-collection" className={styles.collectionAll}>Shop the Faith Collection <Arrow /></Link> : filter === "hematite" ? <Link href="/collections/magnetic-hematite-bracelets" className={styles.collectionAll}>Shop magnetic hematite bracelets <Arrow /></Link> : <Link href="/collections" className={styles.collectionAll}>Shop all collections <Arrow /></Link>}
     </section>
 
     <section id="copper" className={styles.story} aria-labelledby="copper-title"><div className={styles.storyPhoto} role="img" aria-label="A copper bracelet worn with natural linen"><span>THE BEAUTY IS IN THE EVERYDAY.</span></div><div className={styles.storyContent}><p className={styles.eyebrow}>MORE THAN A FINISH</p><h2 id="copper-title">A metal with<br/><em>a little more soul.</em></h2><p>Copper brings warmth to the things we wear. Its rich color and evolving patina make it a material with character — and a natural starting point for Vitacrux.</p><p>Our focus is simple: pure copper magnetic bracelets for men and women — solid copper links and cuffs with magnets set into the design, thoughtful details, and style that feels at home in your day.</p><a href="#details" className={styles.underlined}>Discover the details <Arrow /></a></div></section>
@@ -86,7 +89,7 @@ export default function CopperHome({ products }: { products: HomeProducts | null
     <section className={styles.statement}><p>ROOTED IN COPPER.</p><h2>Wear a little warmth.<br/><em>Make it part of your day.</em></h2><a href="#collection">Find your style <Arrow /></a></section>
 
     <section id="guide" className={styles.guide}><div><p className={styles.eyebrow}>A LITTLE GUIDANCE GOES A LONG WAY</p><h2>Know your piece.<br/><em>Enjoy it longer.</em></h2><p>The details that help you choose and care for copper.</p></div><div className={styles.faq}>
-      <details><summary>Are Vitacrux bracelets pure copper?<span>＋</span></summary><p>Yes. The body of every Vitacrux bracelet is pure copper. Magnets, crystals and other accents are set into the copper, and each product page lists the details of that piece.</p></details>
+      <details><summary>Are Vitacrux copper bracelets pure copper?<span>＋</span></summary><p>Yes. The body of every Vitacrux copper bracelet is pure copper. Magnets, crystals and other accents are set into the copper, and each product page lists the details of that piece.</p></details>
       <details><summary>What’s the difference between a link bracelet and an open cuff?<span>＋</span></summary><p>A link bracelet is made of connected copper links, often with a magnet set into each link, and is sized by adding or removing links. An open cuff is a single copper band with an opening at the back, so it slips on from the side and can be gently adjusted to your wrist.</p></details>
       <details><summary>How do I choose a bracelet size?<span>＋</span></summary><p>Measure your wrist and compare it with the specific product’s fit guide. Wearable bracelet length and wrist circumference are different measurements. Check whether the piece uses removable links or an open cuff before adjusting it.</p></details>
       <details><summary>Will copper change color?<span>＋</span></summary><p>Copper can develop a darker patina with wear. Follow the care directions supplied with the actual piece, and confirm any coating or finish before using a polishing product.</p></details>
