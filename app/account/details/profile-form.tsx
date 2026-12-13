@@ -52,7 +52,7 @@ export default function ProfileForm({ firstName, lastName, email }: { firstName:
       <label className={styles.profileWide}>Email address<input type="email" name="email" value={currentEmail} onChange={event => setCurrentEmail(event.target.value)} autoComplete="email" maxLength={254} required/></label>
       {changingEmail && <label className={styles.profileWide}>Current password <span className={styles.optional}>(required to change email)</span><input type="password" value={currentPassword} onChange={event => setCurrentPassword(event.target.value)} autoComplete="current-password" maxLength={256} required/></label>}
     </div>
-    <p className={styles.help}>Changing your email updates your WooCommerce sign-in email immediately.</p>
+    <p className={styles.help}>Changing your email updates your sign-in email immediately.</p>
     <button className={styles.submit} type="submit" disabled={busy}>{busy ? "Saving profile…" : "Save changes"}</button>
   </form>
 }

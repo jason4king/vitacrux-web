@@ -8,7 +8,7 @@ import styles from "./account.module.css"
 export const dynamic = "force-dynamic"
 export default async function AccountPage() {
   let account
-  try { account = await currentAccountOverview() } catch { return <><div className={styles.heading}><p>VITACRUX ACCOUNT</p><h1>Account unavailable</h1><span>The local WooCommerce account service could not be reached.</span></div><div className={styles.card}><Link href="/account/login">Try signing in again</Link></div></> }
+  try { account = await currentAccountOverview() } catch { return <><div className={styles.heading}><p>VITACRUX ACCOUNT</p><h1>Account unavailable</h1><span>We couldn’t load your account right now. Please try again shortly.</span></div><div className={styles.card}><Link href="/account/login">Try signing in again</Link></div></> }
   if (!account) redirect("/account/login")
   const savedAddresses = Number(account.addresses.billing.hasAddress) + Number(account.addresses.shipping.hasAddress)
   return <>

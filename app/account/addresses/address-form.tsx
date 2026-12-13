@@ -62,7 +62,7 @@ export default function AddressForm({ billing, shipping }: { billing: CustomerAd
     <AddressFields type="billing" address={billing}/>
     <label className={styles.sameAddress}><input type="checkbox" checked={sameAsBilling} onChange={event => setSameAsBilling(event.target.checked)}/> Shipping address is the same as my billing address</label>
     <AddressFields type="shipping" address={shipping} disabled={sameAsBilling}/>
-    <p className={styles.help}>Address details are saved to your WooCommerce customer profile and used for future orders.</p>
+    <p className={styles.help}>Your addresses are saved to your Vitacrux account and used for future orders.</p>
     <button className={styles.submit} type="submit" disabled={busy}>{busy ? "Saving addresses…" : "Save addresses"}</button>
   </form>
 }

@@ -76,13 +76,13 @@ export default function CheckoutForm({ initialAddress, hasSavedUsAddress }: { in
 
   async function prepareDelivery(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!stripePromise || busy) { setError("Local Stripe test keys are not configured yet."); return }
+    if (!stripePromise || busy) { setError("Payment is temporarily unavailable. Please try again shortly."); return }
     setBusy(true); setError("")
     try {
       const response = await fetch("/api/create-payment-intent", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "prepare", address }) })
       const result = await response.json()
       if (!response.ok) throw new Error(result.message || "Delivery options could not be loaded.")
-      if (!Array.isArray(result.shippingChoices) || typeof result.shippingRequired !== "boolean") throw new Error("WooCommerce returned invalid delivery options.")
+      if (!Array.isArray(result.shippingChoices) || typeof result.shippingRequired !== "boolean") throw new Error("Delivery options could not be loaded.")
       const choices = result.shippingChoices as ShippingChoice[]
       setShippingChoices(choices)
       setShippingRequired(result.shippingRequired)
@@ -130,17 +130,17 @@ export default function CheckoutForm({ initialAddress, hasSavedUsAddress }: { in
           <label>ZIP code<input autoComplete="postal-code" inputMode="numeric" required maxLength={10} placeholder="94103" value={address.postcode} onChange={event => update("postcode", event.target.value)}/></label>
         </div>
         {error && <p className={styles.error} role="alert">{error}</p>}
-        {!stripePromise && <p className={styles.notice}>Configure Stripe test keys and local WooCommerce REST API credentials to enable payment.</p>}
+        {!stripePromise && <p className={styles.notice}>Payment is temporarily unavailable. Please try again shortly.</p>}
         <button className={styles.payButton} type="submit" disabled={busy || !stripePromise}>{busy ? "Preparing secure payment…" : "Continue to payment"}</button>
       </form> : !session ? <div>
         <h2>Delivery method</h2>
-        <p className={styles.helper}>Choose a WooCommerce delivery option. The final amount is recalculated before payment.</p>
+        <p className={styles.helper}>Choose a delivery option. The final amount is recalculated before payment.</p>
         {shippingRequired && [...new Set(shippingChoices.map(choice => choice.packageId))].map(packageId => {
           const packageChoices = shippingChoices.filter(choice => choice.packageId === packageId)
           return <fieldset className={styles.shippingGroup} key={packageId}><legend>{packageChoices[0]?.packageName || `Delivery ${packageId + 1}`}</legend>{packageChoices.map(choice => <label className={styles.shippingChoice} key={choice.rateId}><input type="radio" name={`shipping-${packageId}`} checked={shippingRates[packageId] === choice.rateId} onChange={() => setShippingRates(current => ({ ...current, [packageId]: choice.rateId }))}/><span>{choice.name}</span><strong>{money(choice.price, minor, currency)}</strong></label>)}</fieldset>
         })}
         {!shippingRequired && <p className={styles.helper}>No shipping is required for this order.</p>}
-        {shippingRequired && shippingChoices.length === 0 && <p className={styles.error} role="alert">WooCommerce has not returned a delivery method for this address. Check your local shipping zones.</p>}
+        {shippingRequired && shippingChoices.length === 0 && <p className={styles.error} role="alert">We can’t ship to this address yet. Please check the address or contact us.</p>}
         {error && <p className={styles.error} role="alert">{error}</p>}
         <button className={styles.payButton} type="button" onClick={createPaymentSession} disabled={busy || !stripePromise || (shippingRequired && shippingChoices.length === 0)}>{busy ? "Preparing secure payment…" : "Continue to payment"}</button>
         <button className={styles.backButton} type="button" onClick={() => { setShippingChoices([]); setShippingRequired(false); setDeliveryReady(false); setError("") }}>Edit address</button>

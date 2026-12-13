@@ -26,7 +26,7 @@ export default function AccountForm({ mode, resetKey = "", login = "" }: { mode:
         setMessage(`Your account has been created. ${data.newsletter.ok ? data.newsletter.message : "Newsletter signup could not be completed. Please try the subscription form at the bottom of the page later."}`)
         return
       }
-      if (mode === "forgot") setMessage("If an eligible account exists, a reset email has been requested. Local email delivery has not been verified; it may not reach your inbox yet.")
+      if (mode === "forgot") setMessage("If an account exists for this email, we’ve sent a password reset link. Check your inbox and spam folder.")
       else if (mode === "reset") { setMessage("Your password has been reset. You can now sign in."); router.replace("/account/login?reset=success") }
       else { router.replace("/account"); router.refresh() }
     } catch { setError("Connection failed. Please try again.") } finally { setBusy(false) }
@@ -38,5 +38,5 @@ export default function AccountForm({ mode, resetKey = "", login = "" }: { mode:
     {mode === "register" && <label className={styles.newsletterConsent}><input type="checkbox" name="newsletterConsent" disabled={busy}/><span>Yes, email me Vitacrux new arrivals, product updates, and special offers. I will confirm my subscription by email and can unsubscribe anytime.</span></label>}
     <button type="submit" className={styles.submit} disabled={busy || (mode === "reset" && (!resetKey || !login))}>{busy ? "Please wait…" : labels[mode]}</button>
     {mode === "register" && message && <Link href="/account">Go to my account</Link>}
-  </form><div className={styles.links}>{mode === "login" ? <Link href="/account/forgot-password">Forgot your password?</Link> : <Link href="/account/login">Back to sign in</Link>}<Link href="/collections">Continue browsing</Link></div><p className={styles.help} style={{ marginTop: 25 }}>Local WooCommerce account. Orders, addresses and checkout are not connected to this new frontend yet.</p></div>
+  </form><div className={styles.links}>{mode === "login" ? <Link href="/account/forgot-password">Forgot your password?</Link> : <Link href="/account/login">Back to sign in</Link>}<Link href="/collections">Continue browsing</Link></div></div>
 }

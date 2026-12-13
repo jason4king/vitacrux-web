@@ -20,13 +20,13 @@ export default function CheckoutComplete({ clientSecret, orderId }: Props) {
     async function verifyAndClear() {
       let paymentIntentId = ""
       if (clientSecret) {
-        if (!stripePromise) { setMessage("Stripe is not configured in this local preview."); return }
+        if (!stripePromise) { setMessage("Payment is temporarily unavailable. Please contact us if you were charged."); return }
         const stripe = await stripePromise
-        if (!stripe) { setMessage("Stripe is not configured in this local preview."); return }
+        if (!stripe) { setMessage("Payment is temporarily unavailable. Please contact us if you were charged."); return }
         const { paymentIntent, error } = await stripe.retrievePaymentIntent(clientSecret)
         if (!active) return
         if (error || !paymentIntent) { setMessage("We could not verify the payment. Check your Stripe test dashboard before trying again."); return }
-        if (paymentIntent.status === "processing") { setMessage("Your payment is processing. WooCommerce will update the order when Stripe confirms it."); return }
+        if (paymentIntent.status === "processing") { setMessage("Your payment is processing. We’ll update your order as soon as it’s confirmed."); return }
         if (paymentIntent.status === "requires_payment_method") { setMessage("Payment was not completed. Return to checkout and try another payment method."); return }
         if (paymentIntent.status !== "succeeded") { setMessage("Your payment needs another step. Return to checkout to continue."); return }
         paymentIntentId = paymentIntent.id
@@ -35,7 +35,7 @@ export default function CheckoutComplete({ clientSecret, orderId }: Props) {
         return
       }
 
-      setMessage("Payment succeeded. Confirming your WooCommerce order and clearing your bag…")
+      setMessage("Payment succeeded. Confirming your order…")
       for (let attempt = 0; attempt < 12 && active; attempt++) {
         try {
           const response = await fetch("/api/checkout/clear-cart", {
@@ -46,7 +46,7 @@ export default function CheckoutComplete({ clientSecret, orderId }: Props) {
           const result = await response.json()
           if (response.ok && result.cleared === true) {
             await refreshCart()
-            if (active) setMessage(`Payment received. Your bag is clear. WooCommerce is confirming order #${result.orderNumber}.`)
+            if (active) setMessage(`Payment received. Your bag is clear. We’re confirming order #${result.orderNumber}.`)
             return
           }
           if (response.status !== 202 && response.status < 500) {
@@ -56,7 +56,7 @@ export default function CheckoutComplete({ clientSecret, orderId }: Props) {
         } catch { /* Retry transient local sync failures without repeating payment. */ }
         await new Promise(resolve => setTimeout(resolve, 1500))
       }
-      if (active) setMessage("Payment succeeded, but WooCommerce is still syncing. Do not pay again; reload this page shortly to retry bag cleanup.")
+      if (active) setMessage("Payment succeeded, but your order is still being confirmed. Please don’t pay again — reload this page in a moment.")
     }
     void verifyAndClear()
     return () => { active = false }
