@@ -3,11 +3,15 @@ import { Fraunces, Figtree } from "next/font/google"
 import "./globals.css"
 import { CartProvider } from "@/components/cart/cart-provider"
 import SiteFooter from "@/components/site-footer"
+import { siteUrl } from "@/lib/site-url"
 
 const display = Fraunces({ variable: "--font-display", subsets: ["latin"], weight: ["400", "500", "600"] })
 const body = Figtree({ variable: "--font-body", subsets: ["latin"], weight: ["400", "500", "600"] })
 export const metadata: Metadata = {
-  title: { default: "Vitacrux — Copper Magnetic Jewelry", template: "%s | Vitacrux" },
+  metadataBase: siteUrl,
+  title: { default: "Vitacrux — Copper Magnetic Bracelets", template: "%s | Vitacrux" },
+  openGraph: { siteName: "Vitacrux", type: "website", locale: "en_US", images: [{ url: "/og-home.jpg", width: 1200, height: 630, alt: "Pure copper magnetic bracelets by Vitacrux" }] },
+  twitter: { card: "summary_large_image" },
   description: "Pure copper magnetic bracelets and jewelry for men and women. Free U.S. shipping over $39.",
   robots: { index: false, follow: false },
 }

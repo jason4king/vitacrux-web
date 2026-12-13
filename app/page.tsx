@@ -1,6 +1,29 @@
+import type { Metadata } from "next"
 import CopperHome from "@/components/home/copper-home"
 import { readHomeProducts } from "@/lib/woo/home-products"
+import { siteUrl } from "@/lib/site-url"
+
+const title = "Copper Magnetic Bracelets for Men & Women | Vitacrux"
+const description = "Shop pure copper magnetic bracelets for men and women — link bracelets, open cuffs and faith designs. Free U.S. shipping over $39 and a 60-day guarantee."
+
+export const metadata: Metadata = {
+  title: { absolute: title },
+  description,
+  alternates: { canonical: "/" },
+  openGraph: { title, description, url: "/", siteName: "Vitacrux", type: "website", locale: "en_US", images: [{ url: "/og-home.jpg", width: 1200, height: 630, alt: "Pure copper magnetic bracelets by Vitacrux" }] },
+}
 
 export default async function HomePage() {
-  return <CopperHome products={await readHomeProducts()} />
+  const home = new URL("/", siteUrl).href
+  const structured = {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "Organization", "@id": `${home}#organization`, name: "Vitacrux", url: home, logo: new URL("/apple-icon.png", siteUrl).href, email: "service@vitacrux.com", slogan: "Copper · Character · Faith" },
+      { "@type": "WebSite", "@id": `${home}#website`, name: "Vitacrux", url: home, publisher: { "@id": `${home}#organization` }, inLanguage: "en-US" },
+    ],
+  }
+  return <>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structured).replace(/</g, "\u003c") }}/>
+    <CopperHome products={await readHomeProducts()} />
+  </>
 }

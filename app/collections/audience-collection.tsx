@@ -8,13 +8,38 @@ import { CollectionsShell } from "./shell"
 import AutoFilterForm from "./auto-filter-form"
 import styles from "./audience.module.css"
 
+type AudienceCopy = { title: string; seoTitle?: string; description: string; intro: string; about?: { heading: string; paragraphs: string[] } }
+// Men's copy targets "copper bracelet(s) for men", "mens copper bracelet" and
+// "magnetic bracelets for men". Describe material and fit only — no health claims.
+export const audienceCopy: Record<"men" | "women", AudienceCopy> = {
+  men: {
+    title: "Copper Bracelets for Men",
+    seoTitle: "Copper Bracelets for Men – Magnetic & Pure Copper",
+    description: "Shop pure copper bracelets for men: magnetic link bracelets, open copper cuffs and cross designs. Free U.S. shipping over $39 and a 60-day guarantee.",
+    intro: "Pure copper magnetic bracelets for men — classic link bracelets, open copper cuffs and cross designs, made to wear every day.",
+    about: {
+      heading: "About our men’s copper bracelets",
+      paragraphs: [
+        "Every Vitacrux men’s copper bracelet has a pure copper body. Our magnetic bracelets for men set magnets into the links or the ends of the cuff, with finishes from brushed and hammered copper to engraved cross and Bible verse designs.",
+        "Choose a link bracelet for a structured, watch-style wristband that is sized by removing links, or an open cuff — a copper bangle that slips on from the side and can be gently adjusted. Each product page lists the wearable length, width and magnet details.",
+      ],
+    },
+  },
+  women: {
+    title: "Women’s Copper Magnetic Jewelry",
+    description: "Shop Vitacrux copper magnetic jewelry for women. Browse bracelets, compare colors and prices, and find your everyday style.",
+    intro: "Copper pieces for your everyday style. Find your fit, finish and favorite silhouette.",
+  },
+}
+
 export type AudienceParams = { [key: string]: string | string[] | undefined }
 const single = (value: string | string[] | undefined) => typeof value === "string" ? value : ""
 const amount = (value: string) => /^\d+(\.\d{1,2})?$/.test(value) && Number.isFinite(Number(value)) ? Number(value) : null
 const label = (value: string) => value.replace(/-/g, " ").replace(/\b\w/g, letter => letter.toUpperCase())
 
 export default async function AudienceCollection({ audience, params }: { audience: "men" | "women"; params: AudienceParams }) {
-  const title = audience === "men" ? "Men’s Copper Magnetic Jewelry" : "Women’s Copper Magnetic Jewelry"
+  const copy = audienceCopy[audience]
+  const title = copy.title
   const base = `/collections/${audience}`
   const catalog = await readAudienceProducts().catch(() => null)
   const products = catalog?.filter(product => matchesAudience(product, audience)) ?? []
@@ -41,10 +66,10 @@ export default async function AudienceCollection({ audience, params }: { audienc
     if (next > 1) query.set("page", String(next))
     return base + (query.size ? `?${query}` : "")
   }
-  const structured = { "@context": "https://schema.org", "@type": "CollectionPage", name: title, description: `Browse Vitacrux copper magnetic jewelry for ${audience}. Compare styles, colors and prices.` }
+  const structured = { "@context": "https://schema.org", "@type": "CollectionPage", name: title, description: copy.description }
   return <CollectionsShell title={audience === "men" ? "Men" : "Women"}>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structured).replace(/</g, "\\u003c") }}/>
-    <section className={styles.intro}><p>THE VITACRUX COLLECTION</p><h1>{title}</h1><span>Copper pieces for your everyday style. Find your fit, finish and favorite silhouette.</span><nav aria-label="Shop by audience"><Link href="/collections/men" aria-current={audience === "men" ? "page" : undefined}>Men</Link><Link href="/collections/women" aria-current={audience === "women" ? "page" : undefined}>Women</Link><Link href="/collections">All collections</Link></nav></section>
+    <section className={styles.intro}><p>THE VITACRUX COLLECTION</p><h1>{title}</h1><span>{copy.intro}</span><nav aria-label="Shop by audience"><Link href="/collections/men" aria-current={audience === "men" ? "page" : undefined}>Men</Link><Link href="/collections/women" aria-current={audience === "women" ? "page" : undefined}>Women</Link><Link href="/collections">All collections</Link></nav></section>
     <div className={styles.layout}>
       <aside className={styles.sidebar}><details open><summary>Filters</summary><AutoFilterForm key={JSON.stringify(params)} action={base} names={["category", "color", "min", "max"]}>
         <fieldset><legend>Product type</legend><label><input type="radio" name="category" value="" defaultChecked={!category}/>All products <small>{products.length}</small></label>{categories.map(item => <label key={item.slug}><input type="radio" name="category" value={item.slug} defaultChecked={category === item.slug}/>{item.name}<small>{products.filter(product => product.productCategories?.nodes.some(term => term.slug === item.slug)).length}</small></label>)}</fieldset>
@@ -61,5 +86,6 @@ export default async function AudienceCollection({ audience, params }: { audienc
       {filtered.length > pageSize && <nav className={styles.pagination} aria-label="Product pages">{page > 1 && <Link href={pageHref(page - 1)}>← Previous</Link>}<span>Page {page} of {pageCount}</span>{page < pageCount && <Link href={pageHref(page + 1)}>Next →</Link>}</nav>}
       </section>
     </div>
+    {copy.about && <section className={styles.about} aria-labelledby="audience-about"><h2 id="audience-about">{copy.about.heading}</h2>{copy.about.paragraphs.map(text => <p key={text}>{text}</p>)}</section>}
   </CollectionsShell>
 }

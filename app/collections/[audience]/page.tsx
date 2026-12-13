@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import AudienceCollection, { type AudienceParams } from "../audience-collection"
+import AudienceCollection, { audienceCopy, type AudienceParams } from "../audience-collection"
 import ProductListImage from "@/components/product-list-image"
 import { productListImages } from "@/lib/woo/list-images"
 import Link from "next/link"
@@ -11,13 +11,13 @@ import styles from "../collections.module.css"
 
 type Props = { params: Promise<{ audience: string }>; searchParams: Promise<AudienceParams> }
 function copyFor(slug: string): { title: string; description: string; seoTitle?: string } | null {
-  if (slug === "men" || slug === "women") return { title: slug === "men" ? "Men’s Copper Magnetic Jewelry" : "Women’s Copper Magnetic Jewelry", description: `Shop Vitacrux copper magnetic jewelry for ${slug}. Browse bracelets, compare colors and prices, and find your everyday style.` }
+  if (slug === "men" || slug === "women") return audienceCopy[slug]
   return Object.hasOwn(collectionCopy, slug) ? collectionCopy[slug] : null
 }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { audience } = await params; const copy = copyFor(audience)
   if (!copy) return { title: "Collection not found", robots: { index: false, follow: false } }
-  return { title: copy.seoTitle ?? copy.title, description: copy.description, openGraph: { title: `${copy.seoTitle ?? copy.title} | Vitacrux`, description: copy.description, type: "website" }, robots: { index: false, follow: false } }
+  return { title: copy.seoTitle ?? copy.title, description: copy.description, alternates: { canonical: `/collections/${audience}` }, openGraph: { title: `${copy.seoTitle ?? copy.title} | Vitacrux`, description: copy.description, type: "website", url: `/collections/${audience}`, siteName: "Vitacrux", images: [{ url: "/og-home.jpg", width: 1200, height: 630, alt: "Pure copper magnetic bracelets by Vitacrux" }] }, robots: { index: false, follow: false } }
 }
 export default async function CollectionPage({ params, searchParams }: Props) {
   const { audience } = await params; const copy = copyFor(audience)
