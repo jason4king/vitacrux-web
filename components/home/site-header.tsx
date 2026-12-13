@@ -24,7 +24,6 @@ export default function SiteHeader() {
  const { cart } = useCart()
  const cartCount = cart?.items_count ?? 0
  return <div className={styles.root}>
-    <div className={styles.preview}>LOCAL DESIGN PREVIEW <span>Concept imagery · No purchases</span><Link href="/shop">Product data preview <Arrow /></Link></div>
     <div className={styles.announcement} role="region" aria-label="Store announcements">
       <div className={styles.announcementWindow}><div className={styles.announcementTrack} style={{ animationPlayState: announcementPaused ? "paused" : "running" }}>
         <span>FREE U.S. SHIPPING OVER $39</span>
@@ -43,11 +42,11 @@ export default function SiteHeader() {
         <Link href="/cart" className={styles.bagButton} aria-label={`Shopping bag, ${cartCount} ${cartCount === 1 ? "item" : "items"}`} title="Shopping bag"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M6 11h20l3 18H3zM11 11V8a5 5 0 0 1 10 0v3"/></svg><span className={styles.bagCount}>{cartCount}</span></Link>
       </div>
     </header>
-    {utility && <section id="store-tool-panel" className={styles.utilityPanel} aria-label="Search preview">
+    {utility && <section id="store-tool-panel" className={styles.utilityPanel} aria-label="Search">
       <button type="button" className={styles.utilityClose} aria-label="Close store tool" onClick={() => setUtility(null)}>?</button>
       <h2>Search</h2>
-      <p>Product search is being prepared. You can browse the current test catalog.</p>
-      <Link href="/shop" className={styles.underlined}>Browse test products <Arrow /></Link>
+      <p>Product search is coming soon. In the meantime, browse our collections.</p>
+      <Link href="/collections" className={styles.underlined}>Browse collections <Arrow /></Link>
     </section>}
  </div>
 }

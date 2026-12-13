@@ -8,7 +8,7 @@ const display = Fraunces({ variable: "--font-display", subsets: ["latin"], weigh
 const body = Figtree({ variable: "--font-body", subsets: ["latin"], weight: ["400", "500", "600"] })
 export const metadata: Metadata = {
   title: { default: "Vitacrux — Copper Magnetic Jewelry", template: "%s | Vitacrux" },
-  description: "Explore the new Vitacrux copper magnetic jewelry website concept.",
+  description: "Pure copper magnetic bracelets and jewelry for men and women. Free U.S. shipping over $39.",
   robots: { index: false, follow: false },
 }
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -1,3 +1,6 @@
 import CopperHome from "@/components/home/copper-home"
+import { readHomeProducts } from "@/lib/woo/home-products"
 
-export default function HomePage() { return <CopperHome /> }
+export default async function HomePage() {
+  return <CopperHome products={await readHomeProducts()} />
+}

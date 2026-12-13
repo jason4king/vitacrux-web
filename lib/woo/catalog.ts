@@ -6,6 +6,7 @@ export type CatalogProduct = {
   __typename: string; databaseId: number; name: string | null; slug: string | null; sku: string | null
   image: Media | null; galleryImages: { nodes: Media[] | null } | null
   price?: string | null; stockStatus?: string | null
+  featured?: boolean | null
   description?: string | null; shortDescription?: string | null
   regularPrice?: string | null; salePrice?: string | null
   attributes?: { nodes: { name: string; options: string[] | null; variation?: boolean }[] }
@@ -53,7 +54,7 @@ export const readAudienceProducts = cache(async () => {
   const seen = new Set<string>()
   let after: string | null = null
   do {
-    const page = await request(`query AudienceCatalog($after:String) { products(first:100,after:$after) { nodes { ${fields} productCategories(first:100) { nodes { name slug } } productTags(first:100) { nodes { name slug } } ... on ProductWithAttributes { attributes { nodes { name options } } } } pageInfo { hasNextPage endCursor } } }`, { after })
+    const page = await request(`query AudienceCatalog($after:String) { products(first:100,after:$after) { nodes { ${fields} featured productCategories(first:100) { nodes { name slug } } productTags(first:100) { nodes { name slug } } ... on ProductWithAttributes { attributes { nodes { name options } } } } pageInfo { hasNextPage endCursor } } }`, { after })
     products.push(...page.products.nodes)
     if (!page.products.pageInfo.hasNextPage) break
     const cursor = page.products.pageInfo.endCursor
