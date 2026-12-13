@@ -12,7 +12,7 @@ type Props = { searchParams: Promise<{ category?: string | string[]; after?: str
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const { category } = await searchParams
   const copy = typeof category === "string" && Object.hasOwn(collectionCopy, category) ? collectionCopy[category] : null
-  return { title: copy?.seoTitle ?? copy?.title ?? "All Collections", description: copy?.description ?? "Browse every Vitacrux collection — copper magnetic bracelets, cuffs, rings, necklaces, anklets and rosaries in one catalog.", robots: { index: false, follow: false } }
+  return { title: copy?.seoTitle ?? copy?.title ?? "All Collections", description: copy?.description ?? "Browse every Vitacrux collection — copper magnetic bracelets, cuffs, rings, necklaces, anklets and rosaries in one catalog." }
 }
 export default async function CollectionsPage({ searchParams }: Props) {
   const params = await searchParams

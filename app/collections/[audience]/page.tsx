@@ -17,7 +17,7 @@ function copyFor(slug: string): { title: string; description: string; seoTitle?:
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { audience } = await params; const copy = copyFor(audience)
   if (!copy) return { title: "Collection not found", robots: { index: false, follow: false } }
-  return { title: copy.seoTitle ?? copy.title, description: copy.description, alternates: { canonical: `/collections/${audience}` }, openGraph: { title: `${copy.seoTitle ?? copy.title} | Vitacrux`, description: copy.description, type: "website", url: `/collections/${audience}`, siteName: "Vitacrux", images: [{ url: "/og-home.jpg", width: 1200, height: 630, alt: "Pure copper magnetic bracelets by Vitacrux" }] }, robots: { index: false, follow: false } }
+  return { title: copy.seoTitle ?? copy.title, description: copy.description, alternates: { canonical: `/collections/${audience}` }, openGraph: { title: `${copy.seoTitle ?? copy.title} | Vitacrux`, description: copy.description, type: "website", url: `/collections/${audience}`, siteName: "Vitacrux", images: [{ url: "/og-home.jpg", width: 1200, height: 630, alt: "Pure copper magnetic bracelets by Vitacrux" }] } }
 }
 export default async function CollectionPage({ params, searchParams }: Props) {
   const { audience } = await params; const copy = copyFor(audience)

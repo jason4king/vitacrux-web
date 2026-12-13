@@ -1,10 +1,14 @@
 import "server-only"
 import { cache } from "react"
 import { blogText, readingMinutes, sanitizeBlogHtml } from "./blog-content"
+import { siteUrl } from "./site-url"
 
-export type BlogCategory = { id: number; name: string; slug: string; count: number }
+// Every article is credited to the brand; WordPress user names are never exposed.
+export const blogAuthor = "Vitacrux Team"
+
+export type BlogCategory = { id: number; name: string; slug: string; count: number; description: string }
 export type BlogPost = { id: number; slug: string; title: string; excerpt: string; html: string; date: string; modified: string; author: string; minutes: number; categories: BlogCategory[]; image: { url: string; alt: string } | null }
-type RawPost = { id: number; slug: string; status: string; date_gmt: string; modified_gmt: string; title: { rendered: string }; excerpt: { rendered: string }; content: { rendered: string }; _embedded?: { author?: { name?: string }[]; "wp:featuredmedia"?: { source_url?: string; alt_text?: string }[]; "wp:term"?: { id: number; name: string; slug: string; taxonomy: string }[][] } }
+type RawPost = { id: number; slug: string; status: string; date_gmt: string; modified_gmt: string; title: { rendered: string }; excerpt: { rendered: string }; content: { rendered: string }; _embedded?: { "wp:featuredmedia"?: { source_url?: string; alt_text?: string }[]; "wp:term"?: { id: number; name: string; slug: string; taxonomy: string }[][] } }
 function endpoint(path: string, params: Record<string, string>) {
   const url = new URL(process.env.WOO_GRAPHQL_ENDPOINT ?? "")
   if (!["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) || !["http:", "https:"].includes(url.protocol) || url.username || url.password || url.search || url.hash) throw new Error("Local WordPress configuration is invalid")
@@ -29,15 +33,15 @@ function imageUrl(value: string | undefined) {
 function post(value: RawPost): BlogPost {
   if (!Number.isSafeInteger(value.id) || typeof value.slug !== "string" || value.status !== "publish" || typeof value.content?.rendered !== "string" || typeof value.title?.rendered !== "string") throw new Error("Invalid article")
   const media = value._embedded?.["wp:featuredmedia"]?.[0], image = imageUrl(media?.source_url)
-  const categories = (value._embedded?.["wp:term"] ?? []).flat().filter(term => term.taxonomy === "category").map(term => ({ id: term.id, slug: term.slug, name: blogText(term.name), count: 0 }))
-  return { id: value.id, slug: value.slug, title: blogText(value.title.rendered), excerpt: blogText(value.excerpt.rendered), html: sanitizeBlogHtml(value.content.rendered), date: `${value.date_gmt}Z`, modified: `${value.modified_gmt}Z`, author: blogText(value._embedded?.author?.[0]?.name ?? "Vitacrux"), minutes: readingMinutes(value.content.rendered), categories, image: image ? { url: image, alt: blogText(media?.alt_text ?? "") } : null }
+  const categories = (value._embedded?.["wp:term"] ?? []).flat().filter(term => term.taxonomy === "category").map(term => ({ id: term.id, slug: term.slug, name: blogText(term.name), count: 0, description: "" }))
+  return { id: value.id, slug: value.slug, title: blogText(value.title.rendered), excerpt: blogText(value.excerpt.rendered), html: sanitizeBlogHtml(value.content.rendered), date: `${value.date_gmt}Z`, modified: `${value.modified_gmt}Z`, author: blogAuthor, minutes: readingMinutes(value.content.rendered), categories, image: image ? { url: image, alt: blogText(media?.alt_text ?? "") } : null }
 }
 export const readBlogCategories = cache(async (): Promise<BlogCategory[]> => {
   const result = await request("categories", { per_page: "100", hide_empty: "true", orderby: "name", order: "asc" })
-  return result.nodes.filter((value: BlogCategory) => Number.isSafeInteger(value.id) && typeof value.slug === "string").map((value: BlogCategory) => ({ id: value.id, slug: value.slug, name: blogText(value.name), count: value.count }))
+  return result.nodes.filter((value: BlogCategory) => Number.isSafeInteger(value.id) && typeof value.slug === "string").map((value: BlogCategory) => ({ id: value.id, slug: value.slug, name: blogText(value.name), count: value.count, description: blogText(typeof value.description === "string" ? value.description : "") }))
 })
 export const readBlogPosts = cache(async (page = 1, categoryId?: number, search = "", exclude?: number, perPage = 9) => {
-  const params: Record<string, string> = { status: "publish", per_page: String(perPage), page: String(page), orderby: "date", order: "desc", _embed: "author,wp:featuredmedia,wp:term" }
+  const params: Record<string, string> = { status: "publish", per_page: String(perPage), page: String(page), orderby: "date", order: "desc", _embed: "wp:featuredmedia,wp:term" }
   if (categoryId) params.categories = String(categoryId)
   if (search) params.search = search.slice(0, 120)
   if (exclude) params.exclude = String(exclude)
@@ -46,11 +50,25 @@ export const readBlogPosts = cache(async (page = 1, categoryId?: number, search 
 })
 export const readBlogPost = cache(async (slug: string) => {
   if (!slug || slug.length > 200 || /[/?#\x00-\x1f]/.test(slug)) return null
-  const result = await request("posts", { slug, status: "publish", per_page: "1", _embed: "author,wp:featuredmedia,wp:term" })
+  const result = await request("posts", { slug, status: "publish", per_page: "1", _embed: "wp:featuredmedia,wp:term" })
   return result.nodes.length ? post(result.nodes[0]) : null
 })
 export function blogSiteUrl(path = "/blog") {
-  return new URL(path, process.env.SITE_URL ?? "http://127.0.0.1:3200").href
+  return new URL(path, siteUrl).href
+}
+// Category ("topic") landing pages live at their own path so each can rank on its own.
+export function blogTopicPath(slug: string) {
+  return `/blog/topic/${encodeURIComponent(slug)}`
+}
+// H1 and SEO title per topic; falls back to the WordPress category name.
+const topicHeadings: Record<string, string> = {
+  "copper-guide": "Copper Jewelry Guides",
+  "magnetic-jewelry": "Magnetic Jewelry Guides",
+  "faith-meaning": "Faith & Meaning",
+  "style-gifts": "Style & Gift Ideas",
+}
+export function blogTopicHeading(category: BlogCategory) {
+  return topicHeadings[category.slug] ?? category.name
 }
 export function blogDate(date: string) {
   return new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(date))

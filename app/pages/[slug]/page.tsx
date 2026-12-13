@@ -1,3 +1,4 @@
+import { noIndex } from "@/lib/indexing"
 import type { Metadata } from "next"
 import Link from "next/link"
 import Image from "next/image"
@@ -12,7 +13,7 @@ export function generateStaticParams() { return Object.keys(supportPages).map(sl
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const slug = (await params).slug
   const page = supportPages[slug]
-  return page ? { title: page.seoTitle ?? page.title, description: page.description ?? page.intro, alternates: { canonical: `/pages/${slug}` }, robots: { index: false, follow: false } } : {}
+  return page ? { title: page.seoTitle ?? page.title, description: page.description ?? page.intro, alternates: { canonical: `/pages/${slug}` } } : { robots: noIndex }
 }
 
 export default async function SupportPage({ params }: { params: Promise<{ slug: string }> }) {

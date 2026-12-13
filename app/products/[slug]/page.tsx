@@ -1,3 +1,4 @@
+import { noIndex } from "@/lib/indexing"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
@@ -49,7 +50,7 @@ function priceFromVariations(variations: Awaited<ReturnType<typeof readProductVa
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const product = await readProduct(slug).catch(() => null)
-  return { title: product?.name || "Product unavailable", description: plainText(product?.shortDescription || product?.description).slice(0, 160) || "Explore Vitacrux copper magnetic jewelry and confirmed product details.", robots: { index: false, follow: false } }
+  return { title: product?.name || "Product unavailable", description: plainText(product?.shortDescription || product?.description).slice(0, 160) || "Explore Vitacrux copper magnetic jewelry and confirmed product details.", ...(product ? {} : { robots: noIndex }) }
 }
 export default async function ProductPage({ params }: Props) {
   const { slug } = await params
