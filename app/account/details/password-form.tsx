@@ -17,7 +17,7 @@ export default function PasswordForm() {
     const currentPassword = String(fields.get("currentPassword") || "")
     const newPassword = String(fields.get("newPassword") || "")
     const confirmPassword = String(fields.get("confirmPassword") || "")
-    if (newPassword.length < 12) { setError("Your new password must be at least 12 characters."); return }
+    if (newPassword.length < 8) { setError("Your new password must be at least 8 characters."); return }
     if (newPassword !== confirmPassword) { setError("The new passwords do not match."); return }
     setBusy(true); setError("")
     try {
@@ -40,8 +40,8 @@ export default function PasswordForm() {
   return <form className={styles.passwordForm} onSubmit={submit}>
     {error && <p className={`${styles.notice} ${styles.error}`} role="alert">{error}</p>}
     <label>Current password<input type="password" name="currentPassword" autoComplete="current-password" maxLength={256} required/></label>
-    <label>New password<input type="password" name="newPassword" autoComplete="new-password" minLength={12} maxLength={256} required/><small>Use at least 12 characters.</small></label>
-    <label>Confirm new password<input type="password" name="confirmPassword" autoComplete="new-password" minLength={12} maxLength={256} required/></label>
+    <label>New password<input type="password" name="newPassword" autoComplete="new-password" minLength={8} maxLength={256} required/><small>Use at least 8 characters. Avoid common passwords like “password123”.</small></label>
+    <label>Confirm new password<input type="password" name="confirmPassword" autoComplete="new-password" minLength={8} maxLength={256} required/></label>
     <p className={styles.help}>For your security, you will be signed out after changing your password.</p>
     <button className={styles.submit} type="submit" disabled={busy}>{busy ? "Updating password…" : "Update password"}</button>
   </form>
