@@ -10,8 +10,9 @@ import styles from "../support.module.css"
 export const dynamicParams = false
 export function generateStaticParams() { return Object.keys(supportPages).map(slug => ({ slug })) }
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const page = supportPages[(await params).slug]
-  return page ? { title: page.title, description: page.intro, robots: { index: false, follow: false } } : {}
+  const slug = (await params).slug
+  const page = supportPages[slug]
+  return page ? { title: page.seoTitle ?? page.title, description: page.description ?? page.intro, alternates: { canonical: `/pages/${slug}` }, robots: { index: false, follow: false } } : {}
 }
 
 export default async function SupportPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -33,7 +34,7 @@ export default async function SupportPage({ params }: { params: Promise<{ slug: 
         {page.sections.length > 2 && <nav className={styles.onPage} aria-label="On this page"><span>ON THIS PAGE</span>{page.sections.map(section => <a key={section.id} href={`#${section.id}`}>{section.title}</a>)}</nav>}
         {page.kind === "faq" && <HelpQuestions/>}
         {page.kind === "sitemap" && <div className={styles.siteMap}><section><h2>Shop & account</h2>{[["/", "Home"], ["/collections", "All collections"], ["/collections/men", "Men"], ["/collections/women", "Women"], ["/blog", "Journal"], ["/account", "My account"], ["/account/orders", "Order history"], ["/cart", "Shopping bag"]].map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}</section><section><h2>Help & information</h2>{supportLinks.map(([key, label]) => <Link href={`/pages/${key}`} key={key}>{label}</Link>)}</section></div>}
-        <div className={styles.prose}>{page.sections.map(section => <section id={section.id} key={section.id}><h2>{section.title}</h2><p>{section.text}</p>{section.bullets && <ul>{section.bullets.map(text => <li key={text}>{text}</li>)}</ul>}</section>)}</div>
+        <div className={styles.prose}>{page.sections.map(section => <section id={section.id} key={section.id}><h2>{section.title}</h2><p>{section.text}</p>{section.more?.map(text => <p key={text}>{text}</p>)}{section.bullets && <ul>{section.bullets.map(text => <li key={text}>{text}</li>)}</ul>}{section.links && <p className={styles.sectionLinks}>{section.links.map(link => <Link key={link.href} href={link.href}>{link.label} →</Link>)}</p>}</section>)}</div>
         {showSource && <p className={styles.source}>Further reading: <a href="https://www.nccih.nih.gov/health/magnets-for-pain-what-you-need-to-know" target="_blank" rel="noopener noreferrer">NCCIH — Magnets for Pain: What You Need To Know ↗</a></p>}
         {page.action && <div className={styles.action}><h2>Let’s talk.</h2><p>Include the relevant product or order details so we can help.</p><a href={`mailto:service@vitacrux.com?subject=${encodeURIComponent(page.action.subject)}`}>{page.action.label} ↗</a><small>Opens your email application.</small></div>}
         <div className={styles.related}><Link href="/pages/care-instructions">Care for your jewelry ↗</Link><Link href="/pages/resize-bracelet">Find your fit ↗</Link><Link href="/pages/contact-us">Contact our team ↗</Link></div>

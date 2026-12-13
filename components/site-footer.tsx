@@ -20,8 +20,8 @@ const groups: { title: string; links: FooterLink[] }[] = [
   { title: "Information", links: [
     { label: "Shipping & Returns", href: "/pages/shipping-returns" },
     { label: "Care Instructions", href: "/pages/care-instructions" },
-    { label: "What is Magnetic Therapy?", href: "/pages/what-is-magnetic-therapy" },
-    { label: "Magnetic Therapy Guide", href: "/pages/magnetic-therapy-guide" },
+    { label: "What Is Magnetic Therapy?", href: "/pages/what-is-magnetic-therapy" },
+    { label: "Magnetic Jewelry Guide", href: "/pages/magnetic-therapy-guide" },
     { label: "Disclaimer", href: "/pages/disclaimer" },
     { label: "Blog", href: "/blog" },
   ] },
@@ -89,7 +89,7 @@ export default function SiteFooter() {
       <div className={styles.bottom}>
         <p className={styles.copyright}>© {new Date().getFullYear()} <Link href="/">Vitacrux</Link>. All Rights Reserved</p>
         <nav className={styles.policies} aria-label="Policies"><Link href="/pages/privacy-policy">PRIVACY POLICY</Link><Link href="/pages/site-map">SITEMAP</Link><Link href="/pages/terms-conditions">TERMS &amp; CONDITIONS</Link></nav>
-        <p className={styles.disclaimer}>Magnetic jewelry is not intended to diagnose, treat, cure or prevent disease. Therapeutic benefits are not guaranteed. <Link href="/pages/disclaimer">Read full disclaimer.</Link></p>
+        <p className={styles.disclaimer}>Vitacrux jewelry is sold as jewelry, not as a medical device, and is not intended to diagnose, treat, cure or prevent disease. <Link href="/pages/disclaimer">Read full disclaimer.</Link></p>
         <div className={styles.payments}><span>We accept</span>{[{ file: "visa", label: "Visa" }, { file: "master", label: "Mastercard" }, { file: "american_express", label: "American Express" }, { file: "discover", label: "Discover" }].map(method => <Image key={method.file} src={`/footer/${method.file}.svg`} alt={method.label} width={38} height={24}/>)}</div>
       </div>
     </div>

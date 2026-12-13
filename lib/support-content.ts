@@ -1,5 +1,5 @@
-export type SupportSection = { id: string; title: string; text: string; bullets?: string[] }
-export type SupportPage = { title: string; eyebrow: string; intro: string; sections: SupportSection[]; draft?: boolean; kind?: "care" | "sizing" | "contact" | "faq" | "about" | "sitemap"; action?: { label: string; subject: string } }
+export type SupportSection = { id: string; title: string; text: string; more?: string[]; bullets?: string[]; links?: { label: string; href: string }[] }
+export type SupportPage = { title: string; seoTitle?: string; description?: string; eyebrow: string; intro: string; sections: SupportSection[]; draft?: boolean; kind?: "care" | "sizing" | "contact" | "faq" | "about" | "sitemap"; action?: { label: string; subject: string } }
 
 export const supportPages: Record<string, SupportPage> = {
   "site-map": { title: "Sitemap", eyebrow: "EXPLORE VITACRUX", intro: "Find your way to our collection, account pages, and helpful guides.", sections: [], kind: "sitemap" },
@@ -23,20 +23,54 @@ export const supportPages: Record<string, SupportPage> = {
     ],
   },
   "what-is-magnetic-therapy": {
-    title: "What Is Magnetic Therapy?", eyebrow: "KNOW YOUR JEWELRY", intro: "Understanding the language used around magnetic jewelry, without promises about medical results.",
+    // Long-form guide for "magnetic therapy", "magnet therapy", "biomagnetism" and hematite searches.
+    // Explain terms, materials and safety only — never state or imply a health benefit.
+    title: "What Is Magnetic Therapy?", seoTitle: "What Is Magnetic Therapy? Magnetic Bracelets Explained", eyebrow: "KNOW YOUR JEWELRY",
+    description: "What magnetic therapy means, how static magnets in bracelets work, what research says, and how to choose and wear a copper magnetic bracelet safely.",
+    intro: "A plain-language guide to magnetic therapy, static magnets and magnetic bracelets — what the terms mean, what research says, and how to choose a piece. Vitacrux sells jewelry, not medical treatment.",
     sections: [
-      { id: "magnets", title: "Static magnets in jewelry", text: "Magnetic bracelets may include permanent magnets fitted into the inner links. These magnets produce a static magnetic field and do not require a battery. Materials, magnet layout, and sizing vary by product." },
-      { id: "evidence", title: "Jewelry and medical treatment", text: "Static magnetic jewelry is different from powered electromagnetic devices used in clinical care. NCCIH reports that evidence does not conclusively support static magnets for pain relief. Choose jewelry for its design and fit rather than an expectation of medical benefit." },
-      { id: "wear", title: "Choosing a piece", text: "Read the product description for the material, finish, size, and adjustment options. Magnet strength or magnet count does not establish a therapeutic result. Our wearing guide covers fit and care, and our disclaimer explains the limits of product information." },
+      { id: "meaning", title: "What people mean by “magnetic therapy”", text: "Magnetic therapy — also called magnet therapy — is a broad term for wearing or placing static magnets near the body. In jewelry, it usually describes bracelets, necklaces or rings with small permanent magnets built in. The term describes a tradition and a style of jewelry; it is not a medical category, and Vitacrux bracelets are sold as jewelry only.",
+        more: ["It is also different from the powered electromagnetic equipment used in medicine, such as MRI scanners. Those devices generate magnetic fields with electricity and are regulated as medical devices; a magnetic bracelet is an unpowered accessory."] },
+      { id: "history", title: "A short history of magnets in jewelry", text: "Lodestone, a naturally magnetic form of the iron mineral magnetite, has fascinated people for thousands of years and appears in folk traditions across many cultures. Magnetic bracelets became widely available as everyday jewelry in the late twentieth century, often paired with copper — a metal with its own long history in jewelry and decorative craft." },
+      { id: "static-magnets", title: "How static magnets in a bracelet work", text: "A permanent magnet produces a steady, or static, magnetic field without a battery or power source. In a link bracelet the magnets are usually set into the inside of the links; in an open cuff they are typically placed at the two ends.",
+        more: ["Jewelry magnets are commonly neodymium or ferrite. Some listings quote a gauss rating, a unit of magnetic field strength. A gauss figure describes the magnet itself, usually measured at its surface; the field weakens quickly with distance, and a higher number does not indicate any effect on the body."] },
+      { id: "evidence", title: "What research says", text: "The U.S. National Center for Complementary and Integrative Health (NCCIH) reports that research does not support static magnets as a treatment for pain. Choose a magnetic bracelet for its design, material and fit rather than an expectation of a medical result, and talk to a healthcare professional about any health concern." },
+      { id: "biomagnetism", title: "Biomagnetism: a scientific term, not a product", text: "In science, biomagnetism refers to the very weak magnetic fields produced by the body itself — for example by the heart and brain — which researchers measure with sensitive instruments in techniques such as magnetoencephalography (MEG). In marketing, the word is sometimes used loosely for magnetic jewelry. The two are unrelated: wearing a magnet does not measure or change the body’s own magnetic fields." },
+      { id: "materials", title: "Copper, hematite and other materials", text: "Copper magnetic bracelets combine magnets with a copper body. Copper is valued for its warm color and the patina it develops with wear. It can leave a harmless green mark on some skin, which washes off with soap and water. Every Vitacrux bracelet has a pure copper body.",
+        more: ["“Magnetic hematite” jewelry is a different material. Natural hematite, an iron oxide mineral, is only weakly magnetic; most magnetic hematite beads are a magnetized man-made material, sometimes sold as hematine. Vitacrux focuses on pure copper pieces."] },
+      { id: "choose", title: "How to choose a magnetic bracelet", text: "Start with style and fit. These points help you compare pieces:", bullets: [
+        "Material: check whether the body is pure copper, plated, or another metal.",
+        "Style: link bracelets close with a watch-style clasp and are sized by removing links; open cuffs slip on from the side and can be gently adjusted.",
+        "Magnet placement: look at where the magnets sit — along the links or at the cuff ends — and how they feel against your wrist.",
+        "Size: compare the listed wearable length with your wrist measurement.",
+        "Care: copper darkens naturally over time and is easy to look after.",
+      ], links: [
+        { label: "Magnetic Jewelry Guide", href: "/pages/magnetic-therapy-guide" },
+        { label: "Bracelet sizing", href: "/pages/resize-bracelet" },
+        { label: "Care instructions", href: "/pages/care-instructions" },
+        { label: "Copper bracelets for men", href: "/collections/men" },
+        { label: "Copper bracelets for women", href: "/collections/women" },
+      ] },
+      { id: "safety", title: "Wearing magnetic jewelry safely", text: "Most people can wear magnetic jewelry like any other jewelry, but there are a few important exceptions:", bullets: [
+        "If you have a pacemaker, implanted defibrillator, insulin pump or another implanted or wearable medical device, follow the device manufacturer’s guidance and ask your clinician before wearing magnetic jewelry.",
+        "Remove magnetic jewelry before an MRI scan.",
+        "Keep small magnets away from children and pets; swallowed magnets can cause serious injury.",
+        "Keep magnets away from bank cards, mechanical watches and electronics that can be affected by magnetic fields.",
+      ], links: [{ label: "Product disclaimer", href: "/pages/disclaimer" }] },
+      { id: "questions", title: "Common questions", text: "Do magnetic bracelets work? It depends on what you expect. As jewelry, a magnetic bracelet offers a distinctive look and a solid, comfortable fit. As a treatment, research summarized by NCCIH does not support static magnets for pain, so we don’t sell or describe our bracelets as medical products.",
+        more: [
+          "Can I wear a copper magnetic bracelet every day? Yes, as everyday jewelry. Take it off for swimming and bathing to protect the finish, and wipe it dry after wear.",
+          "Is magnetic therapy the same as biomagnetism? No. Biomagnetism is a research field that measures the body’s own magnetic fields; magnetic therapy is a term used for wearing static magnets.",
+        ] },
     ],
   },
   "magnetic-therapy-guide": {
     title: "Magnetic Jewelry Guide", eyebrow: "FIT • WEAR • CARE", intro: "Practical information to help you choose and look after a piece that suits your style.",
     sections: [
-      { id: "choose", title: "Start with the material and fit", text: "Compare the product’s listed length with your wrist measurement. Check whether it is an adjustable link bracelet or a cuff. Color, finish, and link pattern are style choices; use the product’s actual specifications when comparing pieces." },
+      { id: "choose", title: "Start with the material and fit", text: "Compare the product’s listed length with your wrist measurement. Check whether it is an adjustable link bracelet or a cuff. Color, finish, and link pattern are style choices; use the product’s actual specifications when comparing pieces.", links: [{ label: "Bracelet sizing", href: "/pages/resize-bracelet" }, { label: "What is magnetic therapy?", href: "/pages/what-is-magnetic-therapy" }] },
       { id: "adjust", title: "Adjust for comfort", text: "A bracelet should close securely without pinching. Use a compatible sizing tool only on removable links. Keep removed parts for future adjustment and ask support if the pin direction or mechanism is unclear." },
       { id: "routine", title: "Build a simple care routine", text: "Wipe the piece after wear, keep it away from chemicals, and store it dry. There is no established medical wearing schedule for magnetic jewelry; avoid treating a wearing duration as a dosage or guarantee." },
-      { id: "safety", title: "Check compatibility", text: "Magnets can interfere with some medical devices. If you use an implanted or wearable medical device, follow its manufacturer’s guidance and speak with your clinician before wearing magnetic jewelry. Remove magnetic jewelry before MRI procedures and keep small magnets away from children." },
+      { id: "safety", title: "Check compatibility", text: "Magnets can interfere with some medical devices. If you use an implanted or wearable medical device, follow its manufacturer’s guidance and speak with your clinician before wearing magnetic jewelry. Remove magnetic jewelry before MRI procedures and keep small magnets away from children.", links: [{ label: "Product disclaimer", href: "/pages/disclaimer" }] },
     ],
   },
   disclaimer: {
@@ -118,8 +152,8 @@ export const supportPages: Record<string, SupportPage> = {
 export const supportLinks = [
   ["shipping-returns", "Shipping & Returns"], ["care-instructions", "Care Instructions"],
   ["resize-bracelet", "Bracelet Sizing"], ["faq", "FAQs"], ["contact-us", "Contact Us"],
-  ["about-us", "About Us"], ["what-is-magnetic-therapy", "About Magnetic Jewelry"],
-  ["magnetic-therapy-guide", "Wearing Guide"], ["disclaimer", "Disclaimer"],
+  ["about-us", "About Us"], ["what-is-magnetic-therapy", "What Is Magnetic Therapy?"],
+  ["magnetic-therapy-guide", "Magnetic Jewelry Guide"], ["disclaimer", "Disclaimer"],
   ["wholesale-information", "Wholesale"], ["affiliate-program", "Affiliates"],
   ["privacy-policy", "Privacy Policy"], ["terms-conditions", "Terms & Conditions"],
 ] as const
