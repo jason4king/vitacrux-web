@@ -1,0 +1,4 @@
+.frame{position:absolute;inset:0;display:block;overflow:hidden}
+.frame .secondary{transition:opacity 160ms ease;pointer-events:none;background:#fff}
+.frame:not(:hover) .secondary{opacity:0!important;transition:none}
+@media(prefers-reduced-motion:reduce){.frame .secondary{transition:none}}

@@ -1,0 +1,43 @@
+import type { Metadata } from "next"
+import AudienceCollection, { type AudienceParams } from "../audience-collection"
+import ProductListImage from "@/components/product-list-image"
+import { productListImages } from "@/lib/woo/list-images"
+import Link from "next/link"
+import { notFound } from "next/navigation"
+import { collectionCopy, readCollections } from "@/lib/woo/collections"
+import { displayPrice } from "@/lib/woo/catalog"
+import { CollectionsShell } from "../shell"
+import styles from "../collections.module.css"
+
+type Props = { params: Promise<{ audience: string }>; searchParams: Promise<AudienceParams> }
+function copyFor(slug: string): { title: string; description: string; seoTitle?: string } | null {
+  if (slug === "men" || slug === "women") return { title: slug === "men" ? "Men’s Copper Magnetic Jewelry" : "Women’s Copper Magnetic Jewelry", description: `Shop Vitacrux copper magnetic jewelry for ${slug}. Browse bracelets, compare colors and prices, and find your everyday style.` }
+  return Object.hasOwn(collectionCopy, slug) ? collectionCopy[slug] : null
+}
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { audience } = await params; const copy = copyFor(audience)
+  if (!copy) return { title: "Collection not found", robots: { index: false, follow: false } }
+  return { title: copy.seoTitle ?? copy.title, description: copy.description, openGraph: { title: `${copy.seoTitle ?? copy.title} | Vitacrux`, description: copy.description, type: "website" }, robots: { index: false, follow: false } }
+}
+export default async function CollectionPage({ params, searchParams }: Props) {
+  const { audience } = await params; const copy = copyFor(audience)
+  if (!copy) notFound()
+  if (audience === "men" || audience === "women") return <AudienceCollection audience={audience} params={await searchParams}/>
+  const categories = await readCollections().catch(() => null)
+  const isAudience = audience === "men" || audience === "women"
+  const category = categories?.find(item => item.slug === audience)
+  if (categories && !category && !isAudience) notFound()
+  const products = category?.products.nodes ?? []
+  const children = categories?.filter(item => item.parent?.node.slug === audience) ?? []
+  const structured = { "@context": "https://schema.org", "@type": "CollectionPage", name: copy.title, description: copy.description }
+  return <CollectionsShell title={copy.title}><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structured).replace(/</g, "\\u003c") }}/><section className={styles.hero}><p className={styles.eyebrow}>The Vitacrux collections</p><h1>{copy.title}</h1><p>{copy.description}</p></section><div className={styles.body}>
+    {children.length > 0 && <nav className={styles.related} aria-label="Bracelet styles">{children.map(item => <Link key={item.slug} href={`/collections/${item.slug}`}>{item.name}</Link>)}</nav>}
+    <div className={styles.sectionHeading}><h2>{isAudience ? "Your copper collection" : "Explore the collection"}</h2><Link href="/collections">All collections →</Link></div>
+    {categories === null ? <div className={styles.empty}><h2>Catalog temporarily unavailable</h2><p>Please try again when the local WooCommerce service is available.</p><Link href={`/collections/${audience}`} className={styles.button}>Try again</Link></div> : products.length === 0 ? <div className={styles.empty}><p className={styles.eyebrow}>A little anticipation</p><h2>{isAudience ? "A considered selection is on its way." : "This collection is taking shape."}</h2><p>{isAudience ? "Products have not yet been assigned by audience. Browse our collections without an audience filter in the meantime." : "No products are currently assigned to this collection. Check back as pieces are introduced, or explore another silhouette."}</p><Link href="/collections" className={styles.button}>Explore all collections</Link></div> : <div className={styles.grid}>{products.map((product, index) => {
+      const { primary: image, secondary } = productListImages(product)
+      return <Link key={product.databaseId} href={`/products/${product.slug}`} className={styles.card}><div className={styles.visual}>{image ? <ProductListImage eager={index < 2} src={image} secondarySrc={secondary} alt={product.image?.altText || product.name || "Copper jewelry"} sizes="(max-width:480px) 90vw,(max-width:800px) 45vw,30vw"/> : <div className={styles.placeholder}><span>V</span></div>}</div><h3>{product.name}</h3><p>{displayPrice(product.price)}</p><p className={styles.note}>SKU: {product.sku || "Not provided"}</p></Link>
+    })}</div>}
+    {category?.products.pageInfo.hasNextPage && <p className={styles.note}>Showing the first 12 products. Additional catalog pagination is not connected in this preview.</p>}
+    <nav className={styles.related} aria-label="More collections">{categories?.filter(item => item.slug !== audience && !item.parent).map(item => <Link key={item.slug} href={`/collections/${item.slug}`}>{item.name}</Link>)}</nav>
+  </div></CollectionsShell>
+}

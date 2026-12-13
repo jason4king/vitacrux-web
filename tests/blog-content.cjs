@@ -1,0 +1,25 @@
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const path = require('node:path')
+const Module = require('node:module')
+const ts = require('typescript')
+function load(relative) {
+  const filename = path.resolve(__dirname, relative)
+  const mod = new Module(filename, module)
+  mod.filename = filename
+  mod.paths = Module._nodeModulePaths(path.dirname(filename))
+  const nativeRequire = mod.require.bind(mod)
+  mod.require = name => name === './woo/product-content' ? load('../lib/woo/product-content.ts') : nativeRequire(name)
+  mod._compile(ts.transpileModule(fs.readFileSync(filename, 'utf8'), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, esModuleInterop: true } }).outputText, filename)
+  return mod.exports
+}
+const { blogText, sanitizeBlogHtml, readingMinutes } = load('../lib/blog-content.ts')
+const cleaned = sanitizeBlogHtml('<h1>Guide</h1><p>Hello <strong>copper</strong>.</p><script>alert(1)</script><iframe src="https://bad.example"></iframe><a href="javascript:alert(1)" onclick="alert(1)">Bad</a><img src="data:text/html,bad" onerror="alert(1)"><img src="https://example.com/copper.jpg" alt="Copper"><form><input name="password"></form>')
+assert.ok(cleaned.includes('<h2>Guide</h2>'))
+assert.ok(cleaned.includes('<strong>copper</strong>'))
+assert.ok(cleaned.includes('https://example.com/copper.jpg'))
+assert.ok(!/script|iframe|javascript:|onerror|onclick|data:text|<form|<input/.test(cleaned))
+assert.equal(blogText('<p>Copper &amp; care</p><script>secret()</script>'), 'Copper & care')
+assert.equal(readingMinutes('<p>' + 'word '.repeat(441) + '</p>'), 3)
+assert.equal(readingMinutes(''), 1)
+console.log('PASS: article formatting, safe images, blocked executable markup/URLs, text decoding and reading time')

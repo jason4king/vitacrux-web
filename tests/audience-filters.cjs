@@ -1,0 +1,25 @@
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const path = require('node:path')
+const Module = require('node:module')
+const ts = require('typescript')
+const filename = path.resolve(__dirname, '../lib/woo/audience-filters.ts')
+const compiled = ts.transpileModule(fs.readFileSync(filename, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText
+const mod = new Module(filename)
+mod._compile(compiled, filename)
+const { matchesAudience, filterAudienceProducts, productColors } = mod.exports
+const product = (id, gender, price, category = 'bracelets', color = 'copper') => ({ databaseId: id, name: `Product ${id}`, price, attributes: { nodes: [{ name: 'pa_intended-for', options: [gender] }, { name: 'pa_color', options: [color] }] }, productCategories: { nodes: [{ name: category, slug: category }] } })
+const men = product(1, 'men', '20'), women = product(2, 'women', '10'), unisex = product(3, 'unisex', '15,25', 'rings', 'black')
+assert.equal(matchesAudience(men, 'women'), false)
+assert.equal(matchesAudience(women, 'men'), false)
+assert.equal(matchesAudience(women, 'women'), true)
+assert.equal(matchesAudience(unisex, 'women'), true)
+assert.equal(matchesAudience(unisex, 'men'), true)
+assert.deepEqual(productColors(unisex), ['black'])
+const all = [men, women, unisex]
+const defaults = { category: '', colors: [], min: null, max: null, sort: 'featured' }
+assert.deepEqual(filterAudienceProducts(all, { ...defaults, sort: 'price-asc' }).map(p => p.databaseId), [2, 3, 1])
+assert.deepEqual(filterAudienceProducts(all, { ...defaults, category: 'rings', colors: ['black'], min: 14, max: 16 }).map(p => p.databaseId), [3])
+assert.deepEqual(filterAudienceProducts(all, { ...defaults, min: 100 }), [])
+assert.deepEqual(all.map(p => p.databaseId), [1, 2, 3])
+console.log('PASS: exact audience matching, unisex, colors, variable prices, combined filters, sorting, and immutable input')

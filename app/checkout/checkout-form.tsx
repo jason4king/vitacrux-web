@@ -1,0 +1,156 @@
+"use client"
+
+import { useState, type FormEvent } from "react"
+import Image from "next/image"
+import Link from "next/link"
+import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js"
+import { loadStripe } from "@stripe/stripe-js"
+import { useCart } from "@/components/cart/cart-provider"
+import styles from "./checkout.module.css"
+
+const publishableKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? ""
+const stripePromise = publishableKey.startsWith("pk_test_") ? loadStripe(publishableKey) : null
+
+type Address = { firstName: string; lastName: string; email: string; phone: string; address1: string; address2: string; city: string; state: string; postcode: string }
+type PaymentSession = { clientSecret: string; orderNumber: string; amount: number; currency: string }
+type ShippingChoice = { packageId: number; packageName: string; rateId: string; name: string; price: string; selected: boolean }
+const emptyAddress: Address = { firstName: "", lastName: "", email: "", phone: "", address1: "", address2: "", city: "", state: "", postcode: "" }
+
+function money(minor: string | number, digits: number, currency: string) {
+  try { return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(Number(minor) / 10 ** digits) }
+  catch { return `${currency} ${(Number(minor) / 10 ** digits).toFixed(digits)}` }
+}
+
+function PaymentPanel({ session }: { session: PaymentSession }) {
+  const stripe = useStripe()
+  const elements = useElements()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState("")
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!stripe || !elements || busy) return
+    setBusy(true); setError("")
+    const validation = await elements.submit()
+    if (validation.error) { setError(validation.error.message || "Check your payment details."); setBusy(false); return }
+    const result = await stripe.confirmPayment({ elements, confirmParams: { return_url: `${window.location.origin}/checkout/complete` }, redirect: "if_required" })
+    if (result.error) {
+      setError(result.error.message || "Payment could not be completed. Check your details and try again.")
+      setBusy(false)
+      return
+    }
+    if (result.paymentIntent?.status === "succeeded" || result.paymentIntent?.status === "processing") {
+      // With redirect="if_required", card payments can succeed without Stripe
+      // navigating to return_url. Always visit the server-verified completion
+      // page so it can confirm WooCommerce and clear this cart session.
+      const params = new URLSearchParams({ payment_intent_client_secret: session.clientSecret })
+      window.location.assign(`${window.location.origin}/checkout/complete?${params.toString()}`)
+      return
+    }
+    setError("Payment is still being confirmed. Please wait before trying again.")
+    setBusy(false)
+  }
+
+  return <form className={styles.paymentForm} onSubmit={submit}>
+    <h2>Payment</h2>
+    <p className={styles.helper}>Your card details are entered into Stripe’s secure form and never pass through our application server.</p>
+    <PaymentElement options={{ layout: "tabs" }}/>
+    {error && <p className={styles.error} role="alert">{error}</p>}
+    <button className={styles.payButton} type="submit" disabled={!stripe || busy}>{busy ? "Processing securely…" : `Pay ${money(session.amount, 2, session.currency.toUpperCase())}`}</button>
+    <p className={styles.helper}>If your bank requests verification, Stripe will show its secure 3-D Secure confirmation step.</p>
+  </form>
+}
+
+export default function CheckoutForm({ initialAddress, hasSavedUsAddress }: { initialAddress?: Address; hasSavedUsAddress: boolean }) {
+  const { cart, loading, error: cartError } = useCart()
+  const [address, setAddress] = useState<Address>(() => initialAddress ?? emptyAddress)
+  const [session, setSession] = useState<PaymentSession | null>(null)
+  const [deliveryReady, setDeliveryReady] = useState(false)
+  const [shippingChoices, setShippingChoices] = useState<ShippingChoice[]>([])
+  const [shippingRequired, setShippingRequired] = useState(false)
+  const [shippingRates, setShippingRates] = useState<Record<number, string>>({})
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState("")
+
+  function update(name: keyof Address, value: string) { setAddress(current => ({ ...current, [name]: value })) }
+
+  async function prepareDelivery(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!stripePromise || busy) { setError("Local Stripe test keys are not configured yet."); return }
+    setBusy(true); setError("")
+    try {
+      const response = await fetch("/api/create-payment-intent", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "prepare", address }) })
+      const result = await response.json()
+      if (!response.ok) throw new Error(result.message || "Delivery options could not be loaded.")
+      if (!Array.isArray(result.shippingChoices) || typeof result.shippingRequired !== "boolean") throw new Error("WooCommerce returned invalid delivery options.")
+      const choices = result.shippingChoices as ShippingChoice[]
+      setShippingChoices(choices)
+      setShippingRequired(result.shippingRequired)
+      setShippingRates(Object.fromEntries([...new Set(choices.map(choice => choice.packageId))].map(packageId => [packageId, choices.find(choice => choice.packageId === packageId && choice.selected)?.rateId ?? choices.find(choice => choice.packageId === packageId)?.rateId ?? ""])))
+      setDeliveryReady(true)
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Delivery options could not be loaded.") }
+    finally { setBusy(false) }
+  }
+
+  async function createPaymentSession() {
+    if (!stripePromise || busy) return
+    if (shippingRequired && [...new Set(shippingChoices.map(choice => choice.packageId))].some(packageId => !shippingRates[packageId])) { setError("Choose a delivery option for each package."); return }
+    setBusy(true); setError("")
+    try {
+      const response = await fetch("/api/create-payment-intent", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "payment", address, shippingRates: Object.entries(shippingRates).map(([packageId, rateId]) => ({ packageId: Number(packageId), rateId })) }) })
+      const result = await response.json()
+      if (!response.ok) throw new Error(result.message || "Payment could not be prepared.")
+      if (typeof result.clientSecret !== "string" || typeof result.orderNumber !== "string" || !Number.isSafeInteger(result.amount) || typeof result.currency !== "string") throw new Error("Stripe returned an invalid payment session.")
+      setSession(result as PaymentSession)
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Payment could not be prepared.") }
+    finally { setBusy(false) }
+  }
+
+  if (loading && !cart) return <p className={styles.message} role="status">Loading your order…</p>
+  if (cartError && !cart) return <div className={styles.message} role="alert"><p>{cartError}</p><Link href="/cart">Return to your bag</Link></div>
+  if (!cart?.items.length) return <div className={styles.message}><h2>Your bag is empty.</h2><p>Add a piece before continuing to checkout.</p><Link href="/collections">Explore collections</Link></div>
+
+  const currency = cart.totals.currency_code || "USD"
+  const minor = cart.totals.currency_minor_unit ?? 2
+  return <div className={styles.layout}>
+    <section className={styles.details}>
+      {!session && !deliveryReady ? <form onSubmit={prepareDelivery}>
+        <h2>Contact and delivery</h2>
+        <p className={styles.helper}>Shipping and billing use the same U.S. address for this checkout.</p>
+        {initialAddress?.email && <p className={styles.accountNotice} role="status">Signed in as {initialAddress.email}. {hasSavedUsAddress ? "Your saved U.S. address has been filled in." : "Your account details are filled in; add a U.S. delivery address to continue."}</p>}
+        <div className={styles.fields}>
+          <label>First name<input autoComplete="given-name" required maxLength={120} value={address.firstName} onChange={event => update("firstName", event.target.value)}/></label>
+          <label>Last name<input autoComplete="family-name" required maxLength={120} value={address.lastName} onChange={event => update("lastName", event.target.value)}/></label>
+          <label className={styles.full}>Email<input type="email" autoComplete="email" required maxLength={120} value={address.email} onChange={event => update("email", event.target.value)}/></label>
+          <label className={styles.full}>Phone<input type="tel" autoComplete="tel" required maxLength={30} value={address.phone} onChange={event => update("phone", event.target.value)}/></label>
+          <label className={styles.full}>Street address<input autoComplete="address-line1" required maxLength={120} value={address.address1} onChange={event => update("address1", event.target.value)}/></label>
+          <label className={styles.full}>Apartment, suite, etc. <span>(optional)</span><input autoComplete="address-line2" maxLength={100} value={address.address2} onChange={event => update("address2", event.target.value)}/></label>
+          <label>City<input autoComplete="address-level2" required maxLength={120} value={address.city} onChange={event => update("city", event.target.value)}/></label>
+          <label>State<input autoComplete="address-level1" required minLength={2} maxLength={2} placeholder="CA" value={address.state} onChange={event => update("state", event.target.value)}/></label>
+          <label>ZIP code<input autoComplete="postal-code" inputMode="numeric" required maxLength={10} placeholder="94103" value={address.postcode} onChange={event => update("postcode", event.target.value)}/></label>
+        </div>
+        {error && <p className={styles.error} role="alert">{error}</p>}
+        {!stripePromise && <p className={styles.notice}>Configure Stripe test keys and local WooCommerce REST API credentials to enable payment.</p>}
+        <button className={styles.payButton} type="submit" disabled={busy || !stripePromise}>{busy ? "Preparing secure payment…" : "Continue to payment"}</button>
+      </form> : !session ? <div>
+        <h2>Delivery method</h2>
+        <p className={styles.helper}>Choose a WooCommerce delivery option. The final amount is recalculated before payment.</p>
+        {shippingRequired && [...new Set(shippingChoices.map(choice => choice.packageId))].map(packageId => {
+          const packageChoices = shippingChoices.filter(choice => choice.packageId === packageId)
+          return <fieldset className={styles.shippingGroup} key={packageId}><legend>{packageChoices[0]?.packageName || `Delivery ${packageId + 1}`}</legend>{packageChoices.map(choice => <label className={styles.shippingChoice} key={choice.rateId}><input type="radio" name={`shipping-${packageId}`} checked={shippingRates[packageId] === choice.rateId} onChange={() => setShippingRates(current => ({ ...current, [packageId]: choice.rateId }))}/><span>{choice.name}</span><strong>{money(choice.price, minor, currency)}</strong></label>)}</fieldset>
+        })}
+        {!shippingRequired && <p className={styles.helper}>No shipping is required for this order.</p>}
+        {shippingRequired && shippingChoices.length === 0 && <p className={styles.error} role="alert">WooCommerce has not returned a delivery method for this address. Check your local shipping zones.</p>}
+        {error && <p className={styles.error} role="alert">{error}</p>}
+        <button className={styles.payButton} type="button" onClick={createPaymentSession} disabled={busy || !stripePromise || (shippingRequired && shippingChoices.length === 0)}>{busy ? "Preparing secure payment…" : "Continue to payment"}</button>
+        <button className={styles.backButton} type="button" onClick={() => { setShippingChoices([]); setShippingRequired(false); setDeliveryReady(false); setError("") }}>Edit address</button>
+      </div> : <Elements key={session.clientSecret} stripe={stripePromise} options={{ clientSecret: session.clientSecret, appearance: { theme: "stripe", variables: { colorPrimary: "#9d583b", colorText: "#252924", borderRadius: "2px", fontFamily: "Arial, sans-serif" } } }}><PaymentPanel session={session}/></Elements>}
+    </section>
+    <aside className={styles.summary} aria-label="Order summary"><h2>Your order</h2><div className={styles.items}>{cart.items.map(item => {
+      const image = item.images?.[0]?.src
+      let safeImage: string | null = null
+      try { const parsed = new URL(image ?? ""); if (parsed.protocol === "https:" && !parsed.username && !parsed.password) safeImage = parsed.href } catch { /* no image available */ }
+      return <div className={styles.item} key={item.key}><span className={styles.itemImage}>{safeImage && <Image src={safeImage} alt={item.images?.[0]?.alt || item.name} fill sizes="64px"/>}<b>{item.quantity}</b></span><span className={styles.itemName}>{item.name}</span><strong>{money(item.totals.line_total, minor, currency)}</strong></div>
+    })}</div><div className={styles.row}><span>Subtotal</span><span>{money(cart.totals.total_items, minor, currency)}</span></div><div className={styles.row}><span>Shipping</span><span>{shippingChoices.length ? money(shippingChoices.reduce((sum, choice) => choice.selected || shippingRates[choice.packageId] === choice.rateId ? sum + Number(choice.price) : sum, 0), minor, currency) : money(cart.totals.total_shipping ?? "0", minor, currency)}</span></div><div className={styles.row}><span>Taxes</span><span>{money(cart.totals.total_tax, minor, currency)}</span></div><div className={`${styles.row} ${styles.total}`}><strong>Total</strong><strong>{session ? money(session.amount, 2, session.currency.toUpperCase()) : money(cart.totals.total_price, minor, currency)}</strong></div><p className={styles.helper}>Final amount and shipping are recalculated by WooCommerce before payment.</p><Link href="/cart">Return to bag</Link></aside>
+  </div>
+}

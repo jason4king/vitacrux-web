@@ -1,0 +1,91 @@
+import type { Metadata } from "next"
+import Link from "next/link"
+import { notFound } from "next/navigation"
+import { currencyCode, displayPrice, publicImage, readProduct, type CatalogProduct } from "@/lib/woo/catalog"
+import { plainText, attributeLabel, optionLabel } from "@/lib/woo/product-content"
+import ProductGallery from "../product-gallery"
+import BundleOffer, { type BundleItem } from "../bundle-offer"
+import type { StoreVariation } from "@/lib/woo/store-api"
+
+function bundleItem(product: CatalogProduct, variations: StoreVariation[]): BundleItem | null {
+  if (!product.slug || (product.__typename !== "SimpleProduct" && product.__typename !== "VariableProduct")) return null
+  const url = publicImage(product.image?.sourceUrl)
+  const name = product.name || "Product"
+  const raw = product.price
+  return {
+    productId: product.databaseId, name, slug: product.slug,
+    image: url ? { url, alt: product.image?.altText || name } : null,
+    type: product.__typename, stockStatus: product.stockStatus ?? null,
+    priceMinor: product.__typename === "SimpleProduct" && raw && /^\d+(\.\d{1,2})?$/.test(raw) ? Math.round(Number(raw) * 100) : null,
+    variations,
+  }
+}
+import ProductSeries from "../product-series"
+import ProductPurchase from "../product-purchase"
+import ProductPrice from "../product-price"
+import { ProductConfigurationProvider } from "../product-configuration"
+import { readProductVariations } from "@/lib/woo/store-api"
+import styles from "../product.module.css"
+
+export const dynamic = "force-dynamic"
+type Props = { params: Promise<{ slug: string }> }
+function priceFromVariations(variations: Awaited<ReturnType<typeof readProductVariations>>) {
+  const listed = variations.filter(variation => variation.is_purchasable)
+  const candidates = (listed.length ? listed : variations).flatMap(variation => {
+    const minor = Number(variation.prices.price)
+    const digits = variation.prices.currency_minor_unit
+    if (!Number.isSafeInteger(minor) || !Number.isInteger(digits) || digits < 0 || digits > 6) return []
+    try {
+      const amount = minor / 10 ** digits
+      const formatted = new Intl.NumberFormat("en-US", { style: "currency", currency: variation.prices.currency_code }).format(amount)
+      return [{ amount, formatted }]
+    } catch { return [] }
+  })
+  if (candidates.length === 0) return "Price unavailable"
+  const lowest = candidates.reduce((best, item) => item.amount < best.amount ? item : best)
+  const highest = candidates.reduce((best, item) => item.amount > best.amount ? item : best)
+  return lowest.amount === highest.amount ? lowest.formatted : `From ${lowest.formatted}`
+}
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params
+  const product = await readProduct(slug).catch(() => null)
+  return { title: product?.name || "Product unavailable", description: plainText(product?.shortDescription || product?.description).slice(0, 160) || "Explore Vitacrux copper magnetic jewelry and confirmed product details.", robots: { index: false, follow: false } }
+}
+export default async function ProductPage({ params }: Props) {
+  const { slug } = await params
+  let product
+  try { product = await readProduct(slug) } catch {
+    return <main className="catalog-shell"><Link href="/collections">Back to collections</Link><h1>Unable to load product</h1><p role="alert">Check the local WooCommerce service and reload.</p></main>
+  }
+  if (!product) notFound()
+  const variations = product.__typename === "VariableProduct" ? await readProductVariations(product.databaseId, product.variations?.nodes ?? []) : []
+  const name = product.name || "Product name unavailable"
+  const allImages = [product.image, ...(product.galleryImages?.nodes ?? [])]
+  const seen = new Set<string>()
+  const images = allImages.flatMap(image => { const url = publicImage(image?.sourceUrl); if (!url || seen.has(url)) return []; seen.add(url); return [{ url, alt: image?.altText || name }] })
+  const description = plainText(product.description)
+  const short = plainText(product.shortDescription)
+  const attributes = (product.attributes?.nodes ?? []).filter(item => item.options?.length)
+  const categories = product.productCategories?.nodes ?? []
+  const seriesTag = product.productTags?.nodes?.find(tag => /^style-family-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(tag.slug)) ?? null
+  // Free sizing tool offer only applies to removable-link bracelets (Woo product tag "Link Bracelet").
+  const showSizingTool = product.productTags?.nodes?.some(tag => tag.slug === "link-bracelet") ?? false
+  const status = product.stockStatus === "IN_STOCK" ? "In stock" : product.stockStatus === "OUT_OF_STOCK" ? "Out of stock" : product.stockStatus === "ON_BACKORDER" ? "Available on backorder" : "Availability not provided"
+  const isSale = !!product.salePrice && /^\d+(\.\d+)?$/.test(product.salePrice) && !!product.regularPrice && /^\d+(\.\d+)?$/.test(product.regularPrice) && Number(product.salePrice) < Number(product.regularPrice)
+  const price = product.__typename === "VariableProduct" ? priceFromVariations(variations) : displayPrice(product.price)
+  // Pairing offer: first WooCommerce cross-sell of this product (Linked Products → Cross-sells).
+  const partnerSlug = product.crossSell?.nodes?.find(node => node?.slug && node.slug !== slug)?.slug ?? null
+  const partnerProduct = partnerSlug ? await readProduct(partnerSlug).catch(() => null) : null
+  const partnerVariations = partnerProduct?.__typename === "VariableProduct" ? await readProductVariations(partnerProduct.databaseId, partnerProduct.variations?.nodes ?? []).catch(() => []) : []
+  const bundlePartner = partnerProduct ? bundleItem(partnerProduct, partnerVariations) : null
+  const bundleCurrent = bundlePartner ? bundleItem(product, variations) : null
+  return <><main className={styles.page}><nav className={styles.breadcrumb} aria-label="Breadcrumb"><ol><li><Link href="/">Home</Link></li><li><Link href="/collections">Products</Link></li><li aria-current="page">{name}</li></ol></nav>
+    <div className={styles.hero}><ProductGallery images={images} name={name}/><section className={styles.info} aria-labelledby="product-title"><ProductConfigurationProvider variations={variations}><p className={styles.eyebrow}>The Vitacrux collection</p><h1 id="product-title">{name}</h1><div className={styles.meta}><span>SKU: {product.sku || "Not provided"}</span><span className={styles.stock}>{status}</span></div><ProductPrice type={product.__typename} price={price} regularPrice={displayPrice(product.regularPrice)} isSale={isSale}/>
+    <ProductSeries tag={seriesTag?.slug ?? null} label={seriesTag?.name ?? null} currentSlug={slug}/>
+    {short && <p className={styles.short}>{short}</p>}
+    <ProductPurchase productId={product.databaseId} name={name} sku={product.sku} type={product.__typename} stockStatus={product.stockStatus ?? null} variations={variations} showSizingTool={showSizingTool}/>
+    <div className={styles.benefits}><p><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M3 8h16v15H3zM19 13h5l5 6v4H19M8 23a3 3 0 1 0 0 6 3 3 0 0 0 0-6m16 0a3 3 0 1 0 0 6 3 3 0 0 0 0-6"/></svg><span><strong>Free U.S. Shipping</strong>on orders $39+</span></p><p><svg aria-hidden="true" viewBox="0 0 32 32"><path d="m16 3 11 4v9c0 7-11 13-11 13S5 23 5 16V7zM10 16l4 4 8-9"/></svg><span><strong>60-Day</strong>risk-free guarantee</span></p><p><svg aria-hidden="true" viewBox="0 0 32 32"><circle cx="16" cy="12" r="8"/><path d="m12.5 12 2.5 2.5 4.5-5M11 18.5 8.5 29l7.5-4 7.5 4L21 18.5"/></svg><span><strong>1-Year</strong>warranty</span></p></div>
+    <div className={styles.accordion}><details open><summary>Description</summary><div className={styles.copy}>{description || "A detailed description has not been provided for this product yet."}</div></details><details><summary>Product specifications</summary><div className={styles.copy}><dl className={styles.specs}><div><dt>SKU</dt><dd>{product.sku || "Not provided"}</dd></div>{attributes.map(item => <div key={item.name}><dt>{attributeLabel(item.name)}</dt><dd>{item.options?.map(optionLabel).join(", ")}</dd></div>)}</dl>{attributes.length === 0 && <p>Product attributes have not been provided yet.</p>}<p className={styles.previewNote}>Measurements or additional specifications may be included in the description above.</p></div></details><details><summary>Shipping &amp; returns</summary><div className={styles.copy}><p>Free U.S. shipping on orders over $39.</p><p>60-days risk free guarantee.</p><p>Delivery estimates, return instructions and full policy details have not been published in this preview.</p></div></details><details><summary>Care &amp; fit</summary><div className={styles.copy}><p>Check the measurements and fit instructions for this particular product before choosing your size. Product-specific care instructions have not been added yet.</p><Link href="/#guide">Explore the care &amp; fit guide</Link></div></details></div>
+    {categories.length > 0 && <p className={styles.categories}>Collections: {categories.map(category => <Link key={category.slug} href={`/collections?category=${encodeURIComponent(category.slug)}`}>{category.name}</Link>)}</p>}
+    {bundleCurrent && bundlePartner && <BundleOffer current={bundleCurrent} partner={bundlePartner} currency={currencyCode()}/>}</ProductConfigurationProvider></section></div><section className={styles.lower}><div><p className={styles.eyebrow}>Details make the difference</p><h2>A closer look at your piece.</h2><p>Explore the gallery for a closer view of the finish, construction and inside details. Refer to this product's description and specifications for confirmed information.</p><Link href="/collections">Explore the collections</Link></div><div><p className={styles.eyebrow}>Before you choose</p><h2>Find the fit that feels right.</h2><p>Compare the listed measurements with your wrist size. Follow the adjustment guidance for the individual piece; different bracelet constructions fit differently.</p><Link href="/#guide">Read our care &amp; fit guide</Link></div></section></main></>
+}
