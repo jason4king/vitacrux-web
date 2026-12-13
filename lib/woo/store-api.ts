@@ -1,4 +1,5 @@
 import "server-only"
+import { contentFetchCache } from "./cache"
 
 function storeApiUrl(path: string) {
   const endpoint = new URL(process.env.WOO_GRAPHQL_ENDPOINT ?? "")
@@ -10,7 +11,8 @@ function storeApiUrl(path: string) {
   return endpoint
 }
 
-export async function storeApiRequest(path: string, options: { method?: string; body?: unknown; cartToken?: string } = {}) {
+// `cached` is only for anonymous catalog reads (no cart token, GET); cart and checkout calls stay no-store.
+export async function storeApiRequest(path: string, options: { method?: string; body?: unknown; cartToken?: string; cached?: boolean } = {}) {
   const url = storeApiUrl(path)
   const headers = new Headers({ Accept: "application/json" })
   if (options.cartToken) headers.set("Cart-Token", options.cartToken)
@@ -19,7 +21,7 @@ export async function storeApiRequest(path: string, options: { method?: string; 
     method: options.method ?? "GET",
     headers,
     body: options.body === undefined ? undefined : JSON.stringify(options.body),
-    cache: "no-store",
+    ...(options.cached && !options.cartToken && (options.method ?? "GET") === "GET" ? contentFetchCache : { cache: "no-store" as const }),
     redirect: "error",
     signal: AbortSignal.timeout(15000),
   })
@@ -44,7 +46,7 @@ export async function readProductVariations(parentId: number, graphqlVariations:
   if (!Number.isSafeInteger(parentId) || parentId < 1) return []
   const graphqlAttributes = new Map(graphqlVariations.map(variation => [variation.databaseId, variation.attributes.nodes]))
   const graphqlImages = new Map(graphqlVariations.map(variation => [variation.databaseId, variation.image]))
-  const { response, data } = await storeApiRequest(`products?type=variation&parent=${parentId}&per_page=100`)
+  const { response, data } = await storeApiRequest(`products?type=variation&parent=${parentId}&per_page=100`, { cached: true })
   if (!response.ok || !Array.isArray(data)) return []
   return data.flatMap((item: unknown) => {
     if (!item || typeof item !== "object") return []

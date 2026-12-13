@@ -1,5 +1,6 @@
 import "server-only"
 import { cache } from "react"
+import { contentFetchCache } from "./woo/cache"
 import { blogText, readingMinutes, sanitizeBlogHtml } from "./blog-content"
 import { siteUrl } from "./site-url"
 
@@ -17,7 +18,7 @@ function endpoint(path: string, params: Record<string, string>) {
   return url
 }
 async function request(path: string, params: Record<string, string>) {
-  const response = await fetch(endpoint(path, params), { cache: "no-store", redirect: "error", signal: AbortSignal.timeout(12000), headers: { Accept: "application/json" } })
+  const response = await fetch(endpoint(path, params), { ...contentFetchCache, redirect: "error", signal: AbortSignal.timeout(12000), headers: { Accept: "application/json" } })
   if (!response.ok) {
     const data = await response.json().catch(() => null)
     if (response.status === 400 && data?.code === "rest_post_invalid_page_number") return { nodes: [], pages: 0, total: 0 }

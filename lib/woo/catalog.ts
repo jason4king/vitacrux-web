@@ -1,5 +1,6 @@
 import "server-only"
 import { cache } from "react"
+import { contentFetchCache } from "./cache"
 
 type Media = { sourceUrl: string | null; altText: string | null }
 export type CatalogProduct = {
@@ -31,7 +32,7 @@ function configuration() {
 }
 async function requestData(query: string, variables: Record<string, unknown>) {
   const { endpoint } = configuration()
-  const response = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query, variables }), cache: "no-store", redirect: "error", signal: AbortSignal.timeout(10000) })
+  const response = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query, variables }), ...contentFetchCache, redirect: "error", signal: AbortSignal.timeout(10000) })
   if (!response.ok) throw new Error("Woo HTTP request failed")
   const result = await response.json()
   if (result.errors?.length || !result.data || typeof result.data !== "object") throw new Error("Woo query failed")
