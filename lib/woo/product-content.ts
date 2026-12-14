@@ -8,10 +8,12 @@ export function plainText(value: string | null | undefined): string {
   }).replace(/[ \t]+/g, " ").replace(/\n[ \t]+/g, "\n").replace(/\n{3,}/g, "\n\n").trim()
 }
 export function attributeLabel(name: string) {
-  const known: Record<string, string> = { pa_material: "Material", "pa_intended-for": "Intended for", pa_style: "Style", pa_finish: "Finish", pa_size: "Wrist fit / size", "pa_magnetic-details": "Magnetic details", pa_color: "Color" }
+  const known: Record<string, string> = { pa_material: "Material", "pa_intended-for": "Intended for", pa_style: "Style", pa_finish: "Finish", pa_size: "Wrist fit / size", "pa_magnetic-details": "Magnetic details", pa_magnet: "Magnet", pa_color: "Color" }
   return known[name] ?? name.replace(/^pa_/, "").replace(/[-_]/g, " ")
 }
-export function optionLabel(value: string) { return value.replace(/-/g, " ").replace(/\b\w/g, char => char.toUpperCase()) }
+// Option slugs whose generated label would lose punctuation or unit casing.
+const knownOptions: Record<string, string> = { "neodymium-3500-gauss": "Neodymium, 3,500 gauss" }
+export function optionLabel(value: string) { return knownOptions[value] ?? value.replace(/-/g, " ").replace(/\b\w/g, char => char.toUpperCase()) }
 // Audience attributes categorize products; they are not customer purchase choices.
 export function isAudienceAttribute(name: string) {
   const normalized = name.toLowerCase().trim().replace(/^pa[_-]/, "").replace(/[ _]+/g, "-")
