@@ -13,7 +13,7 @@ Contact and collaboration buttons open the user's email application, with the su
 ## Owner decisions before launch
 
 - Shipping & Returns, Privacy Policy and Terms & Conditions are final (2026-12-14), no longer drafts. Operator: Vitacrux Ltd Co., Hong Kong. Terms: California law for U.S. customers, Hong Kong law otherwise.
-- Shipping: U.S. only, processing 1–3 business days, delivery 5–12 business days; tighten when fulfillment is settled. Returns: 60 days, unworn items plus one worn item per customer, free U.S. prepaid label; the U.S. return address is emailed with the label (add it to the page once available). 1-year warranty against defects.
+- Shipping: U.S. only, processing 1–3 business days, delivery 5–12 business days; tighten when fulfillment is settled. Returns: 60 days, unworn items plus one worn item per customer, free U.S. prepaid label; U.S. return address: Vitacrux Returns, 2225 Grant Ave, San Lorenzo, CA 94580. 1-year warranty against defects.
 - Privacy covers Google sign-in (name and email only, Limited Use), Google Analytics/Ads and Meta Pixel, GPC opt-out and CCPA rights. When analytics or pixels are installed, add a "Your Privacy Choices" footer link and honor GPC, as the policy promises.
 - Wholesale minimums, pricing, delivery and affiliate commissions/tracking are enquiry-only until agreed; no commission or approval is promised.
 - Magnetic jewelry pages distinguish jewelry from medical treatment and link to NCCIH's primary overview: https://www.nccih.nih.gov/health/magnets-for-pain-what-you-need-to-know. No treatment outcomes are guaranteed.

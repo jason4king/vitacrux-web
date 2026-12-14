@@ -25,9 +25,9 @@ export const supportPages: Record<string, SupportPage> = {
       ] },
       { id: "returns", title: "How to return an item", text: "Returns are free for customers in the United States.", bullets: [
         "Email service@vitacrux.com with your order number, the item you want to return, and whether you would like a refund or an exchange.",
-        "Once your return is approved, we email you a prepaid return label, the return address and packing instructions.",
-        "Pack the item securely, attach the label and drop it off with the carrier. Please do not send returns to any other address.",
-      ] },
+        "Once your return is approved, we email you a prepaid return label and packing instructions.",
+        "Pack the item securely, attach the label and drop it off with the carrier.",
+      ], more: ["Return address: Vitacrux Returns, 2225 Grant Ave, San Lorenzo, CA 94580, United States. Please contact us before sending a package, so we can match it to your order. Do not send returns to any other address."] },
       { id: "refunds", title: "Refunds", text: "When your return arrives, we inspect it and email you to confirm. Approved refunds are issued to your original payment method within 7 business days. Your bank or card issuer may take a few extra days to show the credit.", more: ["Shipping charges paid on the original order are not refunded, unless the return is because of our error, such as a damaged, defective or incorrect item."] },
       { id: "warranty", title: "1-year warranty", text: "Every Vitacrux piece is covered against defects in materials and workmanship for 1 year from delivery. If a clasp breaks, a magnet comes loose or a link or pin fails during normal wear, email us with your order number and a photo, and we will repair or replace it free of charge, including shipping. If the item is no longer available, we will offer a similar piece or a refund.", more: ["The warranty does not cover loss, accidental damage or misuse, or the natural darkening (patina) of copper, which is normal and can be cleaned. See our Jewelry Care Guide for tips."], links: [{ label: "Jewelry Care Guide", href: "/pages/care-instructions" }] },
     ], action: { label: "Ask about an order", subject: "Order and shipping enquiry" },
