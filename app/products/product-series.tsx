@@ -3,9 +3,13 @@ import Link from "next/link"
 import { publicImage, readProductSeries, type CatalogProduct } from "@/lib/woo/catalog"
 import styles from "./product.module.css"
 
+// The heading shows only the text after the "style-family-" prefix, whether the prefix
+// was typed into the tag's Name or only exists in its slug.
+const STYLE_FAMILY_PREFIX = /^\s*style[-_ ]family[-_ ]*/i
 function seriesHeading(name: string | null, tag: string) {
   if (tag === "style-family-3x-strength-legacy" && (!name || name === tag)) return "3X Strength: Legacy"
-  return name || tag.replace(/^style-family-/, "").replace(/-/g, " ")
+  const label = (name ?? "").replace(STYLE_FAMILY_PREFIX, "").trim()
+  return label || tag.replace(/^style-family-/, "").replace(/-/g, " ")
 }
 
 export default async function ProductSeries({ tag, label, currentSlug }: { tag: string | null; label: string | null; currentSlug: string }) {
