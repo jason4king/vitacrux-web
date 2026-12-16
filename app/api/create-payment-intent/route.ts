@@ -212,7 +212,9 @@ export async function POST(request: NextRequest) {
     })
     if (!updatedCart.response.ok || !updatedCart.data || typeof updatedCart.data !== "object") {
       // WooCommerce explains address problems (for example an unknown state or postcode format).
-      const wooMessage = updatedCart.data && typeof updatedCart.data === "object" ? (updatedCart.data as { message?: unknown }).message : undefined
+      // The specific reason is in data.params (e.g. "The provided state (XX) is not valid. Must be one of: …").
+      const wooError = updatedCart.data && typeof updatedCart.data === "object" ? updatedCart.data as { message?: unknown; data?: { params?: Record<string, unknown> } } : undefined
+      const wooMessage = Object.values(wooError?.data?.params ?? {}).find(value => typeof value === "string") ?? wooError?.message
       return jsonError(typeof wooMessage === "string" && wooMessage.length < 300 ? wooMessage.replace(/<[^>]*>/g, "") : "We couldn’t use this delivery address. Please check it and try again.", 422)
     }
     let cart = updatedCart.data as Record<string, unknown> & { items_count?: unknown; needs_shipping?: unknown; totals?: { total_price?: unknown; currency_code?: unknown; currency_minor_unit?: unknown } }
