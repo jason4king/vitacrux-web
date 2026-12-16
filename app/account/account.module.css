@@ -45,3 +45,7 @@
 
 .orderThumbs { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
 .orderThumb { flex:none; width:56px; height:56px; object-fit:contain; background:#fff; border:1px solid #e6e1d8; }
+.pager { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:12px; margin-top:22px; font-size:15px; }
+.pager span { color:#686b5e; text-align:center; }
+.pager a { text-underline-offset:4px; }
+.pager a[rel="next"] { justify-self:end; }

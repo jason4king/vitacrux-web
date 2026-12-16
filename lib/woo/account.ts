@@ -6,6 +6,7 @@ export type CustomerAddress = { firstName: string; lastName: string; company: st
 export type CustomerOrder = { id: number; number: string; status: string; date: string; total: string; currency: string; items: { name: string; quantity: number; image?: string | null }[] }
 export type OrderTracking = { carrier: string; number: string; url: string; shippedDate: string }
 export type CustomerOrderDetail = Omit<CustomerOrder, "items"> & { items: { name: string; quantity: number; image?: string | null }[]; tracking: OrderTracking | null }
+export type AccountOrders = { orders: CustomerOrder[]; orderCount: number; page: number; pages: number }
 export type AccountOverview = { user: Customer; orderCount: number; orders: CustomerOrder[]; addresses: { billing: CustomerAddress; shipping: CustomerAddress } }
 export class AccountError extends Error { constructor(message: string, public status: number) { super(message) } }
 export async function accountRequest(action: string, body: Record<string, unknown>, client = "local") {
@@ -16,7 +17,7 @@ export async function accountRequest(action: string, body: Record<string, unknow
   const response = await fetch(endpoint, { method: "POST", cache: "no-store", redirect: "error", signal: AbortSignal.timeout(15000), headers: { "Content-Type": "application/json", "X-Vitacrux-Key": key, "X-Vitacrux-Client": client }, body: JSON.stringify(body) })
   const data = await response.json()
   if (!response.ok) throw new AccountError(typeof data.message === "string" ? data.message : "Account request failed.", response.status)
-  return data as { user?: Customer; session?: string; expires?: number; ok?: boolean; orderCount?: number; orders?: CustomerOrder[]; order?: CustomerOrderDetail; addresses?: AccountOverview["addresses"] }
+  return data as { user?: Customer; session?: string; expires?: number; ok?: boolean; orderCount?: number; orders?: CustomerOrder[]; page?: number; pages?: number; order?: CustomerOrderDetail; addresses?: AccountOverview["addresses"] }
 }
 export async function currentCustomerOrder(orderId: number): Promise<CustomerOrderDetail | null> {
   const session = (await cookies()).get(accountCookie)?.value
@@ -35,6 +36,19 @@ export async function currentAccountOverview(): Promise<AccountOverview | null> 
     const data = await accountRequest("overview", { session })
     if (!data.user || !data.addresses || !Array.isArray(data.orders)) return null
     return { user: data.user, addresses: data.addresses, orders: data.orders, orderCount: data.orderCount ?? data.orders.length }
+  } catch (error) {
+    if (error instanceof AccountError && error.status === 401) return null
+    throw error
+  }
+}
+/** One page (10 orders, newest first) of the signed-in customer's order history. */
+export async function currentAccountOrders(page: number): Promise<AccountOrders | null> {
+  const session = (await cookies()).get(accountCookie)?.value
+  if (!session) return null
+  try {
+    const data = await accountRequest("orders", { session, page })
+    if (!Array.isArray(data.orders)) return null
+    return { orders: data.orders, orderCount: data.orderCount ?? data.orders.length, page: data.page ?? page, pages: data.pages ?? 1 }
   } catch (error) {
     if (error instanceof AccountError && error.status === 401) return null
     throw error
