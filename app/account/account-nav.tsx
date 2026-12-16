@@ -1,5 +1,6 @@
 import Link from "next/link"
 import styles from "./account.module.css"
+import AccountLogout from "./logout"
 
 const links = [
   ["Overview", "/account"],
@@ -12,5 +13,6 @@ const links = [
 export default function AccountNav({ active }: { active: (typeof links)[number][1] }) {
   return <nav className={styles.accountNav} aria-label="Account sections">
     {links.map(([label, href]) => <Link key={href} href={href} aria-current={active === href ? "page" : undefined}>{label}</Link>)}
+    <AccountLogout className={styles.navSignOut}/>
   </nav>
 }

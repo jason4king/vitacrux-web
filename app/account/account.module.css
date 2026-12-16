@@ -49,3 +49,7 @@
 .pager span { color:#686b5e; text-align:center; }
 .pager a { text-underline-offset:4px; }
 .pager a[rel="next"] { justify-self:end; }
+.navSignOut { padding:16px 12px; border:0; border-bottom:1px solid #dedbd3; background:none; color:#686b5e; font:inherit; font-size:16px; text-align:left; cursor:pointer; }
+.navSignOut:hover { color:#9d583b; }
+.navSignOut:disabled { cursor:wait; opacity:.7; }
+@media(max-width:760px) { .navSignOut { flex:0 0 auto; padding:12px 14px; border-bottom:0; } }
