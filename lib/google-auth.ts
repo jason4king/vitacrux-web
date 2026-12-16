@@ -20,10 +20,15 @@ export function googleConfig() {
   return { clientId, clientSecret }
 }
 
-/** Public origin used in the redirect URI: SITE_URL in production, the loopback origin in local development. */
+/**
+ * Public origin used in the redirect URI. SITE_URL wins whenever it is set, because behind the
+ * reverse proxy the request host is the loopback upstream (localhost:3200), not the public site.
+ * Without SITE_URL (local development) the loopback request origin is used.
+ */
 export function googleOrigin(requestUrl: URL) {
-  if (loopbackHosts.has(requestUrl.hostname)) return requestUrl.origin
-  return siteOrigin()
+  const configured = siteOrigin()
+  if (configured) return configured
+  return loopbackHosts.has(requestUrl.hostname) ? requestUrl.origin : null
 }
 export const googleRedirectUri = (origin: string) => `${origin}/api/auth/google/callback`
 
