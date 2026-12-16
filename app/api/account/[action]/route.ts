@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto"
 import { AccountError, accountCookie, accountRequest } from "@/lib/woo/account"
 import { subscribeNewsletter } from "@/lib/newsletter"
 import { isAllowedOrigin } from "@/lib/allowed-origin"
+import { verifyTurnstile } from "@/lib/turnstile"
 
 const clientCookie = "vitacrux_account_client"
 
@@ -22,6 +23,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     let input: Record<string, unknown>
     try { input = JSON.parse(text) } catch { return NextResponse.json({ message: "Invalid request." }, { status: 400 }) }
     if (!input || typeof input !== "object" || Array.isArray(input)) return NextResponse.json({ message: "Invalid request." }, { status: 400 })
+    if (action === "register" && !(await verifyTurnstile(input.turnstileToken, "register", request.headers.get("cf-connecting-ip")))) return NextResponse.json({ message: "Security check failed. Please complete the check and try again." }, { status: 400, headers: { "Cache-Control": "no-store" } })
     const session = request.cookies.get(accountCookie)?.value ?? ""
     const client = request.cookies.get(clientCookie)?.value ?? randomUUID()
     // Only explicitly allowed fields cross the bridge. No browser-supplied session or role.

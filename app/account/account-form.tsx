@@ -4,21 +4,28 @@ import { useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import styles from "./account.module.css"
+import TurnstileWidget from "./turnstile-widget"
 
-export default function AccountForm({ mode, resetKey = "", login = "", google = false }: { mode: "login" | "register" | "forgot" | "reset"; resetKey?: string; login?: string; google?: boolean }) {
+export default function AccountForm({ mode, resetKey = "", login = "", google = false, turnstileSiteKey = "" }: { mode: "login" | "register" | "forgot" | "reset"; resetKey?: string; login?: string; google?: boolean; turnstileSiteKey?: string }) {
   const router = useRouter()
   const [busy, setBusy] = useState(false)
   const [show, setShow] = useState(false)
   const [error, setError] = useState("")
   const [message, setMessage] = useState("")
+  const [turnstileToken, setTurnstileToken] = useState("")
+  const [turnstileReset, setTurnstileReset] = useState(0)
+  const humanCheck = mode === "register" && turnstileSiteKey !== ""
   const labels = { login: "Sign in", register: "Create account", forgot: "Send reset email", reset: "Save new password" }
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); if (busy) return
     const form = event.currentTarget; const fields = new FormData(form)
     if (["register", "reset"].includes(mode) && fields.get("password") !== fields.get("confirm")) { setError("Passwords do not match."); return }
+    if (humanCheck && !turnstileToken) { setError("Please complete the security check below."); return }
     setBusy(true); setError(""); setMessage("")
     try {
-      const response = await fetch(`/api/account/${mode}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: fields.get("email"), password: fields.get("password"), key: resetKey, login, newsletterConsent: mode === "register" && fields.get("newsletterConsent") === "on" }) })
+      const response = await fetch(`/api/account/${mode}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: fields.get("email"), password: fields.get("password"), key: resetKey, login, newsletterConsent: mode === "register" && fields.get("newsletterConsent") === "on", turnstileToken: humanCheck ? turnstileToken : undefined }) })
+      // A Turnstile token is single-use: get a fresh one whatever the outcome.
+      if (humanCheck) setTurnstileReset(n => n + 1)
       const data = await response.json()
       if (!response.ok) { setError(data.message || "Unable to complete this request."); return }
       form.reset()
@@ -36,6 +43,7 @@ export default function AccountForm({ mode, resetKey = "", login = "", google = 
     {mode !== "forgot" && <label className={styles.field}>{mode === "reset" ? "New password" : "Password"}<span className={styles.password}><input type={show ? "text" : "password"} name="password" autoComplete={mode === "login" ? "current-password" : "new-password"} minLength={mode === "login" ? 1 : 8} maxLength={256} required disabled={busy}/><button type="button" aria-label={show ? "Hide password" : "Show password"} aria-pressed={show} onClick={() => setShow(!show)}>{show ? "Hide" : "Show"}</button></span></label>}
     {["register", "reset"].includes(mode) && <><label className={styles.field}>Confirm password<input type={show ? "text" : "password"} name="confirm" autoComplete="new-password" minLength={8} maxLength={256} required disabled={busy}/></label><p className={styles.help}>Use at least 8 characters. Avoid common passwords like “password123”.</p></>}
     {mode === "register" && <label className={styles.newsletterConsent}><input type="checkbox" name="newsletterConsent" disabled={busy}/><span>Yes, email me Vitacrux new arrivals, product updates, and special offers. I will confirm my subscription by email and can unsubscribe anytime.</span></label>}
+    {humanCheck && <TurnstileWidget siteKey={turnstileSiteKey} action="register" onToken={setTurnstileToken} resetSignal={turnstileReset} className={styles.turnstile}/>}
     <button type="submit" className={styles.submit} disabled={busy || (mode === "reset" && (!resetKey || !login))}>{busy ? "Please wait…" : labels[mode]}</button>
     {mode === "register" && message && <Link href="/account">Go to my account</Link>}
   </form><div className={styles.links}>{mode === "login" ? <Link href="/account/forgot-password">Forgot your password?</Link> : <Link href="/account/login">Back to sign in</Link>}<Link href="/collections">Continue browsing</Link></div></div>
