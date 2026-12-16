@@ -1,8 +1,8 @@
 "use client"
 
 import Image from "next/image"
-import { useState } from "react"
-import Link from "next/link"
+import { useCallback, useState } from "react"
+import AddedToast from "./added-toast"
 import { useCart } from "@/components/cart/cart-provider"
 import type { StoreVariation } from "@/lib/woo/store-api"
 import { attributeLabel, optionLabel } from "@/lib/woo/product-content"
@@ -25,6 +25,7 @@ export default function ProductPurchase({ productId, name, sku, type, stockStatu
   const variable = type === "VariableProduct"
   const [quantity, setQuantity] = useState(1)
   const [message, setMessage] = useState("")
+  const closeToast = useCallback(() => setMessage(""), [])
   const [error, setError] = useState("")
   const selectedVariation = variable ? configuredVariation : null
   const soldOut = stockStatus === "OUT_OF_STOCK" || (selectedVariation !== null && (!selectedVariation.is_in_stock || !selectedVariation.is_purchasable))
@@ -35,7 +36,7 @@ export default function ProductPurchase({ productId, name, sku, type, stockStatu
     setMessage(""); setError("")
     try {
       await mutate("add", { productId, quantity, variation: selectedVariation?.attributes.map(attribute => ({ attribute: attribute.name, value: attribute.value })) ?? [] })
-      setMessage(`${name} has been added to your bag.`)
+      setMessage(quantity > 1 ? `${name} × ${quantity}` : name)
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "This item could not be added to your bag.")
     }
@@ -58,7 +59,7 @@ export default function ProductPurchase({ productId, name, sku, type, stockStatu
     {!soldOut && <div className={styles.purchaseControls}><div className={styles.purchaseQuantity} aria-label="Quantity"><button type="button" aria-label="Decrease quantity" disabled={quantity <= 1 || busy} onClick={() => setQuantity(value => Math.max(1, value - 1))}>−</button><span>{quantity}</span><button type="button" aria-label="Increase quantity" disabled={quantity >= 99 || busy} onClick={() => setQuantity(value => Math.min(99, value + 1))}>+</button></div><button type="button" disabled={disabled} onClick={() => void addToCart()}>{loading ? "Loading bag…" : busy ? "Adding…" : variable && !selectedVariation ? "Choose options" : "Add to bag"}</button></div>}
     {soldOut && <p className={styles.previewNote}>This option is currently out of stock.</p>}
     {error && <p className={styles.purchaseError} role="alert">{error}</p>}
-    {message && <p className={styles.purchaseSuccess} role="status">{message} <Link href="/cart">View bag</Link></p>}
+    <AddedToast item={message} onClose={closeToast}/>
     <p className={styles.previewNote}>WooCommerce checks current availability when an item is added.</p>
   </div>
 }

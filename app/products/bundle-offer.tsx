@@ -2,12 +2,13 @@
 
 import Image from "next/image"
 import Link from "next/link"
-import { useMemo, useState } from "react"
+import { useCallback, useMemo, useState } from "react"
 import { useCart } from "@/components/cart/cart-provider"
 import type { StoreVariation } from "@/lib/woo/store-api"
 import { attributeLabel, isAudienceAttribute, optionLabel } from "@/lib/woo/product-content"
 import { ProductConfigurationProvider, useProductConfiguration } from "./product-configuration"
 import styles from "./product.module.css"
+import AddedToast from "./added-toast"
 
 // Pairing offer driven by WooCommerce "Cross-sells" (first cross-sell = paired piece).
 // Both pieces are added at their regular prices; no bundle discount is applied.
@@ -55,6 +56,8 @@ function BundleBody({ current, currentVariation, partner, currency }: Props & { 
   const { loading, busy, mutate } = useCart()
   const [message, setMessage] = useState("")
   const [error, setError] = useState("")
+  const [added, setAdded] = useState("")
+  const closeToast = useCallback(() => setAdded(""), [])
 
   const money = useMemo(() => new Intl.NumberFormat("en-US", { style: "currency", currency }), [currency])
   const currentPrice = current.type === "VariableProduct" ? variationMinor(currentVariation) : current.priceMinor
@@ -68,7 +71,7 @@ function BundleBody({ current, currentVariation, partner, currency }: Props & { 
   const optionValues = (name: string) => [...new Set(partner.variations.flatMap(variation => variation.attributes.filter(attribute => attribute.name === name).map(attribute => attribute.value)))]
 
   async function addBoth() {
-    setMessage(""); setError("")
+    setMessage(""); setError(""); setAdded("")
     try {
       await mutate("add", { productId: current.productId, quantity: 1, variation: cartVariation(currentVariation) })
     } catch (cause) {
@@ -78,6 +81,7 @@ function BundleBody({ current, currentVariation, partner, currency }: Props & { 
     try {
       await mutate("add", { productId: partner.productId, quantity: 1, variation: cartVariation(partnerVariation) })
       setMessage("Both pieces have been added to your bag.")
+      setAdded(`${current.name} + ${partner.name}`)
     } catch (cause) {
       setError(`${current.name} was added, but ${partner.name} could not be added${cause instanceof Error ? `: ${cause.message}` : "."}`)
     }
@@ -124,6 +128,7 @@ function BundleBody({ current, currentVariation, partner, currency }: Props & { 
         {unavailable && <p className={styles.bundleDisclaimer}>{unavailable}</p>}
         <p className={styles.bundleDisclaimer} role="status" aria-live="polite">{message || "Each piece is added at its regular price. No bundle discount applies."}</p>
         {error && <p className={styles.bundleError} role="alert">{error}</p>}
+        <AddedToast item={added} onClose={closeToast}/>
       </div>
     </div>
   </section>

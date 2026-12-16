@@ -73,3 +73,17 @@
 .benefits span { display:flex; flex-direction:column; gap:3px; color:#7a7468; }
 .benefits strong { font-size:15px; font-weight:500; color:#252924; }
 @media(max-width:480px) { .benefits { grid-template-columns:repeat(3,minmax(0,1fr)); padding:16px 6px; gap:4px; }.benefits p { font-size:12px; gap:7px; }.benefits strong { font-size:13px; }.benefits svg { width:26px; height:26px; } }
+
+/* "Added to your bag!" confirmation: top-right on desktop, bottom of the screen on phones. */
+.addedToast { position:fixed; z-index:60; top:96px; right:24px; width:min(380px, calc(100vw - 32px)); display:none; align-items:center; gap:12px; padding:16px 14px 16px 18px; background:#252924; color:#fffdfa; box-shadow:0 12px 32px rgba(37,41,36,.25); }
+.addedToast[data-open] { display:flex; animation:addedToastIn .25s ease-out; }
+.addedToastIcon { flex:none; display:grid; place-items:center; width:28px; height:28px; border-radius:50%; background:#456045; font-size:15px; }
+.addedToast p { flex:1; min-width:0; margin:0; display:grid; gap:2px; line-height:1.35; }
+.addedToast strong { font-size:16px; font-weight:600; }
+.addedToast p span { font-size:13px; color:#d8d4ca; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.addedToast a { flex:none; color:#fffdfa; font-size:14px; text-underline-offset:3px; }
+.addedToast button { flex:none; background:none; border:0; color:#d8d4ca; font-size:22px; line-height:1; padding:2px 4px; cursor:pointer; }
+.addedToast :is(a,button):focus-visible { outline:2px solid #e0b49c; outline-offset:2px; }
+@keyframes addedToastIn { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:none; } }
+@media (max-width:700px) { .addedToast { top:auto; bottom:16px; right:16px; } }
+@media (prefers-reduced-motion:reduce) { .addedToast[data-open] { animation:none; } }

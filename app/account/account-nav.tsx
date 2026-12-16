@@ -6,7 +6,7 @@ const links = [
   ["Order history", "/account/orders"],
   ["Addresses", "/account/addresses"],
   ["Account details", "/account/details"],
-  ["My cart", "/cart"],
+  ["My bag", "/cart"],
 ] as const
 
 export default function AccountNav({ active }: { active: (typeof links)[number][1] }) {
