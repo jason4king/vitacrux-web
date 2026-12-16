@@ -74,16 +74,16 @@
 .benefits strong { font-size:15px; font-weight:500; color:#252924; }
 @media(max-width:480px) { .benefits { grid-template-columns:repeat(3,minmax(0,1fr)); padding:16px 6px; gap:4px; }.benefits p { font-size:12px; gap:7px; }.benefits strong { font-size:13px; }.benefits svg { width:26px; height:26px; } }
 
-/* "Added to your bag!" confirmation: top-right on desktop, bottom of the screen on phones. */
-.addedToast { position:fixed; z-index:60; top:96px; right:24px; width:min(380px, calc(100vw - 32px)); display:none; align-items:center; gap:12px; padding:16px 14px 16px 18px; background:#252924; color:#fffdfa; box-shadow:0 12px 32px rgba(37,41,36,.25); }
-.addedToast[data-open] { display:flex; animation:addedToastIn .25s ease-out; }
-.addedToastIcon { flex:none; display:grid; place-items:center; width:28px; height:28px; border-radius:50%; background:#456045; font-size:15px; }
-.addedToast p { flex:1; min-width:0; margin:0; display:grid; gap:2px; line-height:1.35; }
-.addedToast strong { font-size:16px; font-weight:600; }
-.addedToast p span { font-size:13px; color:#d8d4ca; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.addedToast a { flex:none; color:#fffdfa; font-size:14px; text-underline-offset:3px; }
-.addedToast button { flex:none; background:none; border:0; color:#d8d4ca; font-size:22px; line-height:1; padding:2px 4px; cursor:pointer; }
+/* "Added to your bag!" bar: slides up from the bottom, then slides away. Lives in <body> (portal). */
+.addedToast { position:fixed; z-index:60; left:50%; bottom:24px; box-sizing:border-box; width:min(560px, calc(100vw - 32px)); display:flex; align-items:center; gap:14px; padding:14px 14px 14px 18px; background:#252924; color:#fffdfa; border-radius:6px; box-shadow:0 14px 36px rgba(37,41,36,.28); font-family:var(--font-body),Arial,sans-serif; transform:translate(-50%, calc(100% + 48px)); opacity:0; visibility:hidden; transition:transform .35s ease-in, opacity .3s ease-in, visibility 0s linear .35s; }
+.addedToast[data-open] { transform:translate(-50%, 0); opacity:1; visibility:visible; transition:transform .4s cubic-bezier(.2,.8,.2,1), opacity .25s ease-out, visibility 0s; }
+.addedToastIcon { flex:none; display:grid; place-items:center; width:30px; height:30px; border-radius:50%; background:#456045; color:#fffdfa; font-size:15px; line-height:1; }
+.addedToastText { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; line-height:1.35; text-align:left; }
+.addedToastText strong { font-size:16px; font-weight:600; white-space:nowrap; }
+.addedToastText span { font-size:13px; color:#d8d4ca; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.addedToastLink { flex:none; padding:8px 14px; border:1px solid rgba(255,253,250,.55); color:#fffdfa; font-size:14px; line-height:1.2; text-decoration:none; white-space:nowrap; }
+.addedToastLink:hover { background:#fffdfa; color:#252924; }
+.addedToastClose { flex:none; width:32px; height:32px; padding:0; background:none; border:0; color:#d8d4ca; font-size:22px; line-height:1; cursor:pointer; }
 .addedToast :is(a,button):focus-visible { outline:2px solid #e0b49c; outline-offset:2px; }
-@keyframes addedToastIn { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:none; } }
-@media (max-width:700px) { .addedToast { top:auto; bottom:16px; right:16px; } }
-@media (prefers-reduced-motion:reduce) { .addedToast[data-open] { animation:none; } }
+@media (max-width:700px) { .addedToast { left:0; right:0; bottom:0; width:auto; gap:10px; padding:12px 8px calc(12px + env(safe-area-inset-bottom)) 14px; border-radius:0; transform:translateY(calc(100% + 24px)); } .addedToast[data-open] { transform:none; } .addedToastLink { padding:8px 10px; } }
+@media (prefers-reduced-motion:reduce) { .addedToast, .addedToast[data-open] { transition:none; } }
