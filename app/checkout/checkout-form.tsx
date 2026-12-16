@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, type FormEvent } from "react"
+import { useRef, useState, type FormEvent } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js"
@@ -24,39 +24,60 @@ function money(minor: string | number, digits: number, currency: string) {
 function PaymentPanel({ session }: { session: PaymentSession }) {
   const stripe = useStripe()
   const elements = useElements()
+  const [ready, setReady] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
+  // Each Pay click is an attempt; a late answer from an older attempt may only move on to success.
+  const attempt = useRef(0)
+
+  function goToComplete() {
+    // With redirect="if_required", card payments can succeed without Stripe
+    // navigating to return_url. Always visit the server-verified completion
+    // page so it can confirm WooCommerce and clear this cart session.
+    const params = new URLSearchParams({ payment_intent_client_secret: session.clientSecret })
+    window.location.assign(`${window.location.origin}/checkout/complete?${params.toString()}`)
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!stripe || !elements || busy) return
+    if (!stripe || !elements || !ready || busy) return
+    const current = ++attempt.current
     setBusy(true); setError("")
-    const validation = await elements.submit()
-    if (validation.error) { setError(validation.error.message || "Check your payment details."); setBusy(false); return }
-    const result = await stripe.confirmPayment({ elements, confirmParams: { return_url: `${window.location.origin}/checkout/complete` }, redirect: "if_required" })
-    if (result.error) {
-      setError(result.error.message || "Payment could not be completed. Check your details and try again.")
+    // If Stripe never answers, give the button back. Retrying confirms the same PaymentIntent,
+    // so a customer can never be charged twice for this order.
+    const watchdog = window.setTimeout(() => {
+      if (attempt.current !== current) return
+      attempt.current++
+      setError("This is taking longer than expected. Please press Pay again. You will not be charged twice for this order.")
       setBusy(false)
-      return
+    }, 30000)
+    let leaving = false
+    try {
+      const validation = await elements.submit()
+      if (attempt.current !== current) return
+      if (validation.error) { setError(validation.error.message || "Check your payment details."); return }
+      const result = await stripe.confirmPayment({ elements, confirmParams: { return_url: `${window.location.origin}/checkout/complete` }, redirect: "if_required" })
+      // Paid already (for example by an earlier attempt): go to the completion page either way.
+      const status = result.paymentIntent?.status ?? result.error?.payment_intent?.status
+      if (status === "succeeded" || status === "processing") { leaving = true; goToComplete(); return }
+      if (attempt.current !== current) return
+      if (result.error) { setError(result.error.message || "Payment could not be completed. Check your details and try again."); return }
+      setError("Payment is still being confirmed. Please wait a moment, then press Pay again. You will not be charged twice.")
+    } catch (cause) {
+      console.error("Stripe payment could not be confirmed", cause)
+      if (attempt.current === current) setError("Payment could not be completed. Please press Pay again. You will not be charged twice for this order.")
+    } finally {
+      window.clearTimeout(watchdog)
+      if (!leaving && attempt.current === current) setBusy(false)
     }
-    if (result.paymentIntent?.status === "succeeded" || result.paymentIntent?.status === "processing") {
-      // With redirect="if_required", card payments can succeed without Stripe
-      // navigating to return_url. Always visit the server-verified completion
-      // page so it can confirm WooCommerce and clear this cart session.
-      const params = new URLSearchParams({ payment_intent_client_secret: session.clientSecret })
-      window.location.assign(`${window.location.origin}/checkout/complete?${params.toString()}`)
-      return
-    }
-    setError("Payment is still being confirmed. Please wait before trying again.")
-    setBusy(false)
   }
 
   return <form className={styles.paymentForm} onSubmit={submit}>
     <h2>Payment</h2>
     <p className={styles.helper}>Your card details are entered into Stripe’s secure form and never pass through our application server.</p>
-    <PaymentElement options={{ layout: "tabs" }}/>
+    <PaymentElement options={{ layout: "tabs" }} onReady={() => setReady(true)} onLoadError={event => setError(event.error.message || "The secure payment form could not load. Please refresh the page.")}/>
     {error && <p className={styles.error} role="alert">{error}</p>}
-    <button className={styles.payButton} type="submit" disabled={!stripe || busy}>{busy ? "Processing securely…" : `Pay ${money(session.amount, 2, session.currency.toUpperCase())}`}</button>
+    <button className={styles.payButton} type="submit" disabled={!stripe || !elements || !ready || busy}>{busy ? "Processing securely…" : !ready ? "Loading secure payment…" : `Pay ${money(session.amount, 2, session.currency.toUpperCase())}`}</button>
     <p className={styles.helper}>If your bank requests verification, Stripe will show its secure 3-D Secure confirmation step.</p>
   </form>
 }
