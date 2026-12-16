@@ -7,7 +7,7 @@ import styles from "./product.module.css"
 
 /**
  * "Added to your bag!" bar that slides up from the bottom of the screen while `item` is set and
- * slides away after 6 seconds. Rendered into <body> so product-panel styles never reach it.
+ * slides away after 3 seconds. Rendered into <body> so product-panel styles never reach it.
  */
 export default function AddedToast({ item, onClose }: { item: string; onClose: () => void }) {
   const [mounted, setMounted] = useState(false)
@@ -17,7 +17,7 @@ export default function AddedToast({ item, onClose }: { item: string; onClose: (
   useEffect(() => { if (item) setShown(item) }, [item])
   useEffect(() => {
     if (!item) return
-    const timer = window.setTimeout(onClose, 6000)
+    const timer = window.setTimeout(onClose, 3000)
     return () => window.clearTimeout(timer)
   }, [item, onClose])
 
