@@ -9,10 +9,11 @@ import styles from "./checkout.module.css"
 const key = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? ""
 const stripePromise = key.startsWith("pk_test_") ? loadStripe(key) : null
 
-type Props = { clientSecret: string; orderId?: number }
+type Props = { clientSecret: string; orderId?: number; signedIn: boolean }
 
-export default function CheckoutComplete({ clientSecret, orderId }: Props) {
+export default function CheckoutComplete({ clientSecret, orderId, signedIn }: Props) {
   const [message, setMessage] = useState("Verifying your payment with Stripe…")
+  const [confirmed, setConfirmed] = useState(false)
   const { refresh: refreshCart } = useCart()
 
   useEffect(() => {
@@ -46,7 +47,7 @@ export default function CheckoutComplete({ clientSecret, orderId }: Props) {
           const result = await response.json()
           if (response.ok && result.cleared === true) {
             await refreshCart()
-            if (active) setMessage(`Payment received. Your bag is clear. We’re confirming order #${result.orderNumber}.`)
+            if (active) { setMessage(`Payment received. Your bag is clear. We’re confirming order #${result.orderNumber}.`); setConfirmed(true) }
             return
           }
           if (response.status !== 202 && response.status < 500) {
@@ -62,5 +63,5 @@ export default function CheckoutComplete({ clientSecret, orderId }: Props) {
     return () => { active = false }
   }, [clientSecret, orderId, refreshCart])
 
-  return <main className={styles.page}><header className={styles.heading}><p>VITACRUX CHECKOUT</p><h1>Payment update</h1></header><section className={styles.message}><p role="status">{message}</p><div className={styles.messageLinks}><Link href="/collections">Continue shopping</Link><Link href="/account/orders">View your orders</Link></div></section></main>
+  return <main className={styles.page}><header className={styles.heading}><p>VITACRUX CHECKOUT</p><h1>Payment update</h1></header><section className={styles.message}><p role="status">{message}</p>{confirmed && !signedIn && <p className={styles.guestNote}>Your order confirmation is on its way to your email, with your order number and details. Want to keep track of future orders? Create an account; if you sign in with Google using the same email, this order will appear in your account.</p>}<div className={styles.messageLinks}><Link href="/collections">Continue shopping</Link>{signedIn ? <Link href="/account/orders">View your orders</Link> : <Link href="/account/register">Create an account</Link>}</div></section></main>
 }
