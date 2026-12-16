@@ -5,7 +5,7 @@ export const supportPages: Record<string, SupportPage> = {
   "site-map": { title: "Sitemap", eyebrow: "EXPLORE VITACRUX", intro: "Find your way to our collection, account pages, and helpful guides.", sections: [], kind: "sitemap" },
   "shipping-returns": {
     title: "Shipping & Returns", eyebrow: "ORDER SUPPORT",
-    description: "Free U.S. shipping over $39, $5.99 international shipping with duties included, delivery times, tracking, our 60-day risk-free guarantee, returns and the 1-year Vitacrux warranty.",
+    description: "Free U.S. shipping over $39, $5.99 international shipping, import duties, delivery times, tracking, our 60-day risk-free guarantee, returns and the 1-year Vitacrux warranty.",
     intro: "Last updated: December 16, 2026. We ship to the United States and most countries worldwide. Free U.S. shipping over $39, a 60-day risk-free guarantee and a 1-year warranty on every piece.",
     sections: [
       { id: "shipping", title: "Shipping", text: "We ship to the United States and to most countries worldwide.", bullets: [
@@ -13,7 +13,7 @@ export const supportPages: Record<string, SupportPage> = {
         "International: a flat $5.99 on every order.",
         "Orders are processed within 1–3 business days.",
         "U.S. delivery usually takes 5–12 business days after your order ships. International delivery usually takes 7–20 business days, depending on the destination and customs.",
-        "International prices include import duties and taxes. You will not be asked to pay anything more when your package arrives.",
+        "International orders may be subject to import duties, taxes or customs fees set by the destination country. These are not included in our prices or shipping cost, are paid by the recipient, and may be collected by the carrier on delivery. Check with your local customs office if you are unsure.",
         "Orders with several items may arrive in separate packages.",
         "Please check your shipping address before paying. Contact us right away if you need to change it.",
       ], more: ["The shipping options and final shipping cost for your address are shown at checkout.", "We cannot ship to countries under U.S. or international sanctions, including Belarus, Cuba, Iran, North Korea, Russia and Syria."] },
@@ -226,7 +226,7 @@ export const supportFaqs = [
   { category: "Orders", question: "Where can I see my order?", answer: "Sign in and open Order history. Only orders linked to your customer account appear there. If you checked out as a guest, contact support with the order number and checkout email.", href: "/account/orders", label: "Open order history" },
   { category: "Orders", question: "Where is my tracking number?", answer: "Open the order detail page. When the shipment information is saved, Shipment tracking shows the carrier, number, and a carrier tracking link. A new shipping label may not show movement immediately.", href: "/account/orders", label: "View your orders" },
   { category: "Orders", question: "What does Processing mean?", answer: "A paid order can remain Processing while fulfillment is being prepared. Completed is a separate order status. If the order says Pending payment despite a successful payment, contact support before paying again." },
-  { category: "Orders", question: "How much is shipping?", answer: "In the United States, shipping is free on orders of $39 or more and $4.99 below that. International orders ship for a flat $5.99, with import duties and taxes included. The final cost for your address is shown at checkout.", href: "/pages/shipping-returns", label: "Shipping information" },
+  { category: "Orders", question: "How much is shipping?", answer: "In the United States, shipping is free on orders of $39 or more and $4.99 below that. International orders ship for a flat $5.99. Import duties or taxes may apply in your country; they are not included and are paid by the recipient on delivery. The final shipping cost for your address is shown at checkout.", href: "/pages/shipping-returns", label: "Shipping information" },
   { category: "Orders", question: "How long does delivery take?", answer: "Orders are processed within 1–3 business days, and standard U.S. delivery usually takes 5–12 business days after shipping. International delivery usually takes 7–20 business days, depending on the destination and customs. We email you a tracking number when your order ships.", href: "/pages/shipping-returns", label: "Shipping information" },
   { category: "Orders", question: "What is your return policy?", answer: "You can return new, unworn items within 60 days of delivery, and each customer may also return one worn item under our 60-day risk-free guarantee. U.S. returns are free: email us and we send a prepaid label. Outside the U.S., you pay return postage unless the return is because of our error. Refunds are issued within 7 business days of receiving the return.", href: "/pages/shipping-returns#guarantee", label: "60-day guarantee" },
   { category: "Orders", question: "Is there a warranty?", answer: "Yes. Every piece has a 1-year warranty against defects in materials and workmanship, such as a broken clasp or a loose magnet. We repair or replace it free of charge, including shipping.", href: "/pages/shipping-returns#warranty", label: "Warranty details" },
