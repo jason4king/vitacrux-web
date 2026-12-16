@@ -1,4 +1,4 @@
-﻿"use client"
+"use client"
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
@@ -62,5 +62,5 @@ export default function CheckoutComplete({ clientSecret, orderId }: Props) {
     return () => { active = false }
   }, [clientSecret, orderId, refreshCart])
 
-  return <main className={styles.page}><header className={styles.heading}><p>VITACRUX CHECKOUT</p><h1>Payment update</h1></header><section className={styles.message} role="status"><p>{message}</p><Link href="/collections">Continue shopping</Link></section></main>
+  return <main className={styles.page}><header className={styles.heading}><p>VITACRUX CHECKOUT</p><h1>Payment update</h1></header><section className={styles.message}><p role="status">{message}</p><div className={styles.messageLinks}><Link href="/collections">Continue shopping</Link><Link href="/account/orders">View your orders</Link></div></section></main>
 }

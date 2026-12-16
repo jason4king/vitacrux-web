@@ -8,3 +8,5 @@
 .page :is(a,button):focus-visible { outline:3px solid #9d583b; outline-offset:4px; }
 @media(max-width:850px) { .layout { grid-template-columns:1fr; gap:22px; }.summary { position:static; order:-1; }.details,.summary { padding:23px; } }
 @media(max-width:520px) { .page { padding:18px 5% 55px; }.heading { margin:12px 0 27px; }.heading h1 { font-size:36px; }.fields { grid-template-columns:1fr; }.full { grid-column:auto; }.details,.summary { padding:19px; }.item { grid-template-columns:48px minmax(0,1fr) auto; gap:10px; }.itemImage { width:48px; height:48px; } }
+
+.messageLinks { display:flex; flex-direction:column; align-items:center; gap:12px; }

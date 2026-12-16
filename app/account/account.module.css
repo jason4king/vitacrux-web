@@ -42,3 +42,6 @@
 .divider { display:flex; align-items:center; gap:14px; margin:22px 0; color:#7a7468; font-size:14px; }.divider::before,.divider::after { content:''; flex:1; border-top:1px solid #dedbd3; }
 
 .turnstile { min-height:65px; }
+
+.orderThumbs { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.orderThumb { flex:none; width:56px; height:56px; object-fit:contain; background:#fff; border:1px solid #e6e1d8; }

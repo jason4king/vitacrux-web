@@ -3,7 +3,7 @@ import { cookies } from "next/headers"
 export const accountCookie = "vitacrux_customer"
 export type Customer = { id: number; email: string; name: string; firstName?: string; lastName?: string; registered?: string }
 export type CustomerAddress = { firstName: string; lastName: string; company: string; address1: string; address2: string; city: string; state: string; postcode: string; country: string; phone: string; name: string; hasAddress: boolean }
-export type CustomerOrder = { id: number; number: string; status: string; date: string; total: string; currency: string; items: { name: string; quantity: number }[] }
+export type CustomerOrder = { id: number; number: string; status: string; date: string; total: string; currency: string; items: { name: string; quantity: number; image?: string | null }[] }
 export type OrderTracking = { carrier: string; number: string; url: string; shippedDate: string }
 export type CustomerOrderDetail = Omit<CustomerOrder, "items"> & { items: { name: string; quantity: number; image?: string | null }[]; tracking: OrderTracking | null }
 export type AccountOverview = { user: Customer; orderCount: number; orders: CustomerOrder[]; addresses: { billing: CustomerAddress; shipping: CustomerAddress } }
