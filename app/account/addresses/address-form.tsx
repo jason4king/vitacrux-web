@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import type { CustomerAddress } from "@/lib/woo/account"
+import { SHIPPING_COUNTRIES } from "@/lib/countries"
 import styles from "../account.module.css"
 
 type AddressType = "billing" | "shipping"
@@ -18,9 +19,9 @@ function AddressFields({ type, address, disabled = false }: AddressFieldsProps) 
       <label className={styles.wideField}>Street address<input name={`${type}.address_1`} defaultValue={address.address1} autoComplete={`${type} address-line1`} maxLength={190} required/></label>
       <label className={styles.wideField}>Apartment, suite, etc. <span className={styles.optional}>(optional)</span><input name={`${type}.address_2`} defaultValue={address.address2} autoComplete={`${type} address-line2`} maxLength={190}/></label>
       <label>City<input name={`${type}.city`} defaultValue={address.city} autoComplete={`${type} address-level2`} maxLength={100} required/></label>
-      <label>State / Province<input name={`${type}.state`} defaultValue={address.state} autoComplete={`${type} address-level1`} maxLength={100} required/><small>Use the state or province code, such as CA.</small></label>
-      <label>ZIP / Postal code<input name={`${type}.postcode`} defaultValue={address.postcode} autoComplete={`${type} postal-code`} maxLength={20} required/></label>
-      <label>Country code<input name={`${type}.country`} defaultValue={address.country || "US"} autoComplete={`${type} country`} maxLength={2} pattern="[A-Za-z]{2}" title="Enter a two-letter country code, such as US." required/><small>Use a two-letter code, for example US.</small></label>
+      <label>State / Province<input name={`${type}.state`} defaultValue={address.state} autoComplete={`${type} address-level1`} maxLength={100}/><small>Required for the U.S. and some countries, such as CA or Ontario.</small></label>
+      <label>ZIP / Postal code<input name={`${type}.postcode`} defaultValue={address.postcode} autoComplete={`${type} postal-code`} maxLength={20}/></label>
+      <label>Country / Region<select name={`${type}.country`} defaultValue={(address.country || "US").toUpperCase()} autoComplete={`${type} country`} required>{SHIPPING_COUNTRIES.map(country => <option key={country.code} value={country.code}>{country.name}</option>)}</select></label>
       {type === "billing" && <label className={styles.wideField}><span>Phone <span className={styles.optional}>(optional)</span></span><input name="billing.phone" defaultValue={address.phone} type="tel" autoComplete="billing tel" maxLength={40}/></label>}
     </div>
   </fieldset>

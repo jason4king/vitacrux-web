@@ -6,15 +6,16 @@ import Link from "next/link"
 import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js"
 import { loadStripe } from "@stripe/stripe-js"
 import { useCart } from "@/components/cart/cart-provider"
+import { SHIPPING_COUNTRIES } from "@/lib/countries"
 import styles from "./checkout.module.css"
 
 const publishableKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? ""
 const stripePromise = publishableKey.startsWith("pk_test_") ? loadStripe(publishableKey) : null
 
-type Address = { firstName: string; lastName: string; email: string; phone: string; address1: string; address2: string; city: string; state: string; postcode: string }
+type Address = { firstName: string; lastName: string; email: string; phone: string; address1: string; address2: string; city: string; state: string; postcode: string; country: string }
 type PaymentSession = { clientSecret: string; orderNumber: string; amount: number; currency: string }
 type ShippingChoice = { packageId: number; packageName: string; rateId: string; name: string; price: string; selected: boolean }
-const emptyAddress: Address = { firstName: "", lastName: "", email: "", phone: "", address1: "", address2: "", city: "", state: "", postcode: "" }
+const emptyAddress: Address = { firstName: "", lastName: "", email: "", phone: "", address1: "", address2: "", city: "", state: "", postcode: "", country: "US" }
 
 function money(minor: string | number, digits: number, currency: string) {
   try { return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(Number(minor) / 10 ** digits) }
@@ -82,7 +83,7 @@ function PaymentPanel({ session }: { session: PaymentSession }) {
   </form>
 }
 
-export default function CheckoutForm({ initialAddress, hasSavedUsAddress }: { initialAddress?: Address; hasSavedUsAddress: boolean }) {
+export default function CheckoutForm({ initialAddress, hasSavedAddress }: { initialAddress?: Address; hasSavedAddress: boolean }) {
   const { cart, loading, error: cartError } = useCart()
   const [address, setAddress] = useState<Address>(() => initialAddress ?? emptyAddress)
   const [session, setSession] = useState<PaymentSession | null>(null)
@@ -94,6 +95,7 @@ export default function CheckoutForm({ initialAddress, hasSavedUsAddress }: { in
   const [error, setError] = useState("")
 
   function update(name: keyof Address, value: string) { setAddress(current => ({ ...current, [name]: value })) }
+  const isUS = address.country === "US"
 
   async function prepareDelivery(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -137,18 +139,21 @@ export default function CheckoutForm({ initialAddress, hasSavedUsAddress }: { in
     <section className={styles.details}>
       {!session && !deliveryReady ? <form onSubmit={prepareDelivery}>
         <h2>Contact and delivery</h2>
-        <p className={styles.helper}>Shipping and billing use the same U.S. address for this checkout.</p>
-        {initialAddress?.email && <p className={styles.accountNotice} role="status">Signed in as {initialAddress.email}. {hasSavedUsAddress ? "Your saved U.S. address has been filled in." : "Your account details are filled in; add a U.S. delivery address to continue."}</p>}
+        <p className={styles.helper}>Shipping and billing use the same address for this checkout. We ship to the United States and most countries worldwide.</p>
+        {initialAddress?.email && <p className={styles.accountNotice} role="status">Signed in as {initialAddress.email}. {hasSavedAddress ? "Your saved address has been filled in." : "Your account details are filled in; add a delivery address to continue."}</p>}
         <div className={styles.fields}>
           <label>First name<input autoComplete="given-name" required maxLength={120} value={address.firstName} onChange={event => update("firstName", event.target.value)}/></label>
           <label>Last name<input autoComplete="family-name" required maxLength={120} value={address.lastName} onChange={event => update("lastName", event.target.value)}/></label>
           <label className={styles.full}>Email<input type="email" autoComplete="email" required maxLength={120} value={address.email} onChange={event => update("email", event.target.value)}/></label>
           <label className={styles.full}>Phone<input type="tel" autoComplete="tel" required maxLength={30} value={address.phone} onChange={event => update("phone", event.target.value)}/></label>
+          <label className={styles.full}>Country / Region<select autoComplete="country" required value={address.country} onChange={event => { const country = event.target.value; setAddress(current => ({ ...current, country, state: "", postcode: "" })) }}>{SHIPPING_COUNTRIES.map(country => <option key={country.code} value={country.code}>{country.name}</option>)}</select></label>
           <label className={styles.full}>Street address<input autoComplete="address-line1" required maxLength={120} value={address.address1} onChange={event => update("address1", event.target.value)}/></label>
           <label className={styles.full}>Apartment, suite, etc. <span>(optional)</span><input autoComplete="address-line2" maxLength={100} value={address.address2} onChange={event => update("address2", event.target.value)}/></label>
           <label>City<input autoComplete="address-level2" required maxLength={120} value={address.city} onChange={event => update("city", event.target.value)}/></label>
-          <label>State<input autoComplete="address-level1" required minLength={2} maxLength={2} placeholder="CA" value={address.state} onChange={event => update("state", event.target.value)}/></label>
-          <label>ZIP code<input autoComplete="postal-code" inputMode="numeric" required maxLength={10} placeholder="94103" value={address.postcode} onChange={event => update("postcode", event.target.value)}/></label>
+          {isUS ? <label>State<input autoComplete="address-level1" required minLength={2} maxLength={2} placeholder="CA" value={address.state} onChange={event => update("state", event.target.value)}/></label>
+            : <label>State / Province / Region <span>(if applicable)</span><input autoComplete="address-level1" maxLength={100} value={address.state} onChange={event => update("state", event.target.value)}/></label>}
+          {isUS ? <label>ZIP code<input autoComplete="postal-code" inputMode="numeric" required maxLength={10} placeholder="94103" value={address.postcode} onChange={event => update("postcode", event.target.value)}/></label>
+            : <label>Postal code <span>(if applicable)</span><input autoComplete="postal-code" maxLength={20} value={address.postcode} onChange={event => update("postcode", event.target.value)}/></label>}
         </div>
         {error && <p className={styles.error} role="alert">{error}</p>}
         {!stripePromise && <p className={styles.notice}>Payment is temporarily unavailable. Please try again shortly.</p>}

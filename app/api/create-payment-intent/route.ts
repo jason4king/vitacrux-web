@@ -6,6 +6,7 @@ import { storeApiRequest } from "@/lib/woo/store-api"
 import { wooRestRequest } from "@/lib/woo/rest-api"
 import { accountCookie, currentCustomer } from "@/lib/woo/account"
 import { isAllowedOrigin } from "@/lib/allowed-origin"
+import { isShippingCountry } from "@/lib/countries"
 
 export const runtime = "nodejs"
 
@@ -23,6 +24,7 @@ type AddressInput = {
   city: string
   state: string
   postcode: string
+  country: string
 }
 
 type ShippingRate = { package_id: number; rate_id: string }
@@ -152,8 +154,17 @@ function parseAddress(value: unknown): AddressInput | null {
   const names = ["firstName", "lastName", "email", "phone", "address1", "address2", "city", "state", "postcode"] as const
   if (names.some(name => typeof input[name] !== "string" || (input[name] as string).length > (name === "address2" ? 100 : 120))) return null
   const address = Object.fromEntries(names.map(name => [name, (input[name] as string).trim()])) as AddressInput
-  if (!address.firstName || !address.lastName || !/^\S+@\S+\.\S+$/.test(address.email) || address.phone.replace(/\D/g, "").length < 7 || !address.address1 || !address.city || !/^[A-Za-z]{2}$/.test(address.state) || !/^\d{5}(?:-\d{4})?$/.test(address.postcode)) return null
-  return address
+  // Older clients sent no country: those were always U.S. addresses.
+  const country = input.country === undefined ? "US" : typeof input.country === "string" ? input.country.trim().toUpperCase() : ""
+  if (!isShippingCountry(country)) return null
+  if (!address.firstName || !address.lastName || !/^\S+@\S+\.\S+$/.test(address.email) || address.phone.replace(/\D/g, "").length < 7 || !address.address1 || !address.city) return null
+  if (country === "US") {
+    if (!/^[A-Za-z]{2}$/.test(address.state) || !/^\d{5}(?:-\d{4})?$/.test(address.postcode)) return null
+  } else {
+    // WooCommerce checks state and postcode rules for each country when the cart address is updated.
+    if (address.state.length > 100 || address.postcode.length > 20 || !/^[\p{L}\p{N} .'-]*$/u.test(address.state) || !/^[A-Za-z0-9 -]*$/.test(address.postcode)) return null
+  }
+  return { ...address, country }
 }
 
 export async function POST(request: NextRequest) {
@@ -172,7 +183,7 @@ export async function POST(request: NextRequest) {
     const address = body ? parseAddress(body.address) : null
     const action = body?.action === "prepare" ? "prepare" : body?.action === "payment" ? "payment" : ""
     if (!action) return jsonError("Invalid checkout action.", 400)
-    if (!address) return jsonError("Enter a valid U.S. shipping and billing address.", 400)
+    if (!address) return jsonError("Enter a valid shipping and billing address.", 400)
     // Resolve ownership only from the authenticated, server-side account session.
     // Store API carts use a separate guest session and do not attach this customer.
     const cookieStore = await cookies()
@@ -190,16 +201,20 @@ export async function POST(request: NextRequest) {
       address_1: address.address1,
       address_2: address.address2,
       city: address.city,
-      state: address.state.toUpperCase(),
-      postcode: address.postcode,
-      country: "US",
+      state: address.country === "US" ? address.state.toUpperCase() : address.state,
+      postcode: address.postcode.toUpperCase(),
+      country: address.country,
     }
     let updatedCart = await storeApiRequest("cart/update-customer", {
       method: "POST",
       cartToken: token,
       body: { billing_address: { ...wcAddress, email: address.email, phone: address.phone }, shipping_address: wcAddress },
     })
-    if (!updatedCart.response.ok || !updatedCart.data || typeof updatedCart.data !== "object") return jsonError("WooCommerce could not update the delivery address or shipping total.", 422)
+    if (!updatedCart.response.ok || !updatedCart.data || typeof updatedCart.data !== "object") {
+      // WooCommerce explains address problems (for example an unknown state or postcode format).
+      const wooMessage = updatedCart.data && typeof updatedCart.data === "object" ? (updatedCart.data as { message?: unknown }).message : undefined
+      return jsonError(typeof wooMessage === "string" && wooMessage.length < 300 ? wooMessage.replace(/<[^>]*>/g, "") : "We couldn’t use this delivery address. Please check it and try again.", 422)
+    }
     let cart = updatedCart.data as Record<string, unknown> & { items_count?: unknown; needs_shipping?: unknown; totals?: { total_price?: unknown; currency_code?: unknown; currency_minor_unit?: unknown } }
     const currentChoices = shippingChoices(cart)
     if (action === "prepare") {
