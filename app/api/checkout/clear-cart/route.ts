@@ -4,6 +4,7 @@ import Stripe from "stripe"
 import { storeApiRequest } from "@/lib/woo/store-api"
 import { wooRestRequest } from "@/lib/woo/rest-api"
 import { isAllowedOrigin } from "@/lib/allowed-origin"
+import { matchesStripeMode, stripeServerKeys } from "@/lib/stripe-keys"
 
 export const runtime = "nodejs"
 
@@ -89,9 +90,9 @@ export async function POST(request: NextRequest) {
     const cartToken = (await cookies()).get(CART_COOKIE)?.value
     if (!cartToken || cartToken.length > 4096) return json({ message: "The cart session is unavailable." }, 409)
 
-    const stripeSecret = process.env.STRIPE_SECRET_KEY ?? ""
-    if (!stripeSecret.startsWith("sk_test_")) return json({ message: "Local payment verification is unavailable." }, 503)
-    const stripe = new Stripe(stripeSecret, { maxNetworkRetries: 2, timeout: 15000 })
+    const stripeKeys = stripeServerKeys()
+    if (!stripeKeys) return json({ message: "Payment verification is unavailable." }, 503)
+    const stripe = new Stripe(stripeKeys.secret, { maxNetworkRetries: 2, timeout: 15000 })
     let resolvedIntentId = paymentIntentId as string | null
     if (!resolvedIntentId && requestedOrderId) {
       const legacyOrderResult = await wooRestRequest(`orders/${requestedOrderId}`, "GET")
@@ -100,7 +101,7 @@ export async function POST(request: NextRequest) {
     }
     if (!resolvedIntentId) return json({ message: "The order does not have a verifiable Stripe transaction." }, 409)
     const intent = await stripe.paymentIntents.retrieve(resolvedIntentId)
-    if (intent.livemode || intent.status !== "succeeded" || intent.metadata.checkout !== "vitacrux-headless" || !/^\d+$/.test(intent.metadata.woo_order_id ?? "")) return json({ message: "Payment has not been confirmed." }, 409)
+    if (!matchesStripeMode(intent.livemode, stripeKeys.mode) || intent.status !== "succeeded" || intent.metadata.checkout !== "vitacrux-headless" || !/^\d+$/.test(intent.metadata.woo_order_id ?? "")) return json({ message: "Payment has not been confirmed." }, 409)
 
     const orderId = Number(intent.metadata.woo_order_id)
     if (requestedOrderId && requestedOrderId !== orderId) return json({ message: "The payment reference does not match this order." }, 409)

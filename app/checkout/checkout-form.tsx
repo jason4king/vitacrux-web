@@ -7,10 +7,11 @@ import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-
 import { loadStripe } from "@stripe/stripe-js"
 import { useCart } from "@/components/cart/cart-provider"
 import { SHIPPING_COUNTRIES } from "@/lib/countries"
+import { stripePublishableMode } from "@/lib/stripe-keys"
 import styles from "./checkout.module.css"
 
 const publishableKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? ""
-const stripePromise = publishableKey.startsWith("pk_test_") ? loadStripe(publishableKey) : null
+const stripePromise = stripePublishableMode(publishableKey) ? loadStripe(publishableKey) : null
 
 type Address = { firstName: string; lastName: string; email: string; phone: string; address1: string; address2: string; city: string; state: string; postcode: string; country: string }
 type PaymentSession = { clientSecret: string; orderNumber: string; amount: number; currency: string }

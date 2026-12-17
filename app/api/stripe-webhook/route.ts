@@ -1,13 +1,14 @@
 import { NextRequest, NextResponse } from "next/server"
 import Stripe from "stripe"
 import { wooRestRequest } from "@/lib/woo/rest-api"
+import { matchesStripeMode, stripeServerKeys } from "@/lib/stripe-keys"
 
 export const runtime = "nodejs"
 
 function stripeClient() {
-  const secret = process.env.STRIPE_SECRET_KEY ?? ""
-  if (!secret.startsWith("sk_test_")) throw new Error("Stripe test key is not configured")
-  return new Stripe(secret, { maxNetworkRetries: 2, timeout: 15000 })
+  const keys = stripeServerKeys()
+  if (!keys) throw new Error("Stripe keys are not configured")
+  return { stripe: new Stripe(keys.secret, { maxNetworkRetries: 2, timeout: 15000 }), mode: keys.mode }
 }
 
 function metaValue(order: Record<string, unknown>, key: string) {
@@ -22,16 +23,19 @@ export async function POST(request: NextRequest) {
   if (!signature || !webhookSecret.startsWith("whsec_")) return NextResponse.json({ message: "Webhook is not configured." }, { status: 400 })
 
   let event: Stripe.Event
+  let mode: "test" | "live"
   try {
     const payload = await request.text()
-    event = stripeClient().webhooks.constructEvent(payload, signature, webhookSecret)
+    const client = stripeClient()
+    mode = client.mode
+    event = client.stripe.webhooks.constructEvent(payload, signature, webhookSecret)
   } catch {
     return NextResponse.json({ message: "Invalid Stripe webhook signature." }, { status: 400 })
   }
   if (event.type !== "payment_intent.succeeded") return NextResponse.json({ received: true })
 
   const intent = event.data.object as Stripe.PaymentIntent
-  if (intent.livemode || intent.metadata.checkout !== "vitacrux-headless" || !/^\d+$/.test(intent.metadata.woo_order_id ?? "")) return NextResponse.json({ received: true })
+  if (!matchesStripeMode(intent.livemode, mode) || intent.metadata.checkout !== "vitacrux-headless" || !/^\d+$/.test(intent.metadata.woo_order_id ?? "")) return NextResponse.json({ received: true })
   const orderId = Number(intent.metadata.woo_order_id)
   if (!Number.isSafeInteger(orderId) || orderId < 1) return NextResponse.json({ received: true })
 

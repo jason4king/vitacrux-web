@@ -7,6 +7,7 @@ import { wooRestRequest } from "@/lib/woo/rest-api"
 import { accountCookie, currentCustomer } from "@/lib/woo/account"
 import { isAllowedOrigin } from "@/lib/allowed-origin"
 import { isShippingCountry } from "@/lib/countries"
+import { stripeServerKeys } from "@/lib/stripe-keys"
 
 export const runtime = "nodejs"
 
@@ -59,10 +60,9 @@ function jsonError(message: string, status: number) {
 function stripeConfig() {
   // Respect TLS certificate validation for Stripe even if the parent Windows shell disables it.
   if (process.env.NODE_TLS_REJECT_UNAUTHORIZED === "0") process.env.NODE_TLS_REJECT_UNAUTHORIZED = "1"
-  const secret = process.env.STRIPE_SECRET_KEY ?? ""
-  const publishable = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? ""
-  if (!secret.startsWith("sk_test_") || !publishable.startsWith("pk_test_")) throw new Error("Stripe test keys are not configured")
-  return new Stripe(secret, { maxNetworkRetries: 2, timeout: 15000 })
+  const keys = stripeServerKeys()
+  if (!keys || !process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY) throw new Error("Stripe keys are not configured")
+  return new Stripe(keys.secret, { maxNetworkRetries: 2, timeout: 15000 })
 }
 
 function metaValue(order: Record<string, unknown>, name: string) {
@@ -343,7 +343,7 @@ export async function POST(request: NextRequest) {
     if (nextToken && nextToken.length < 4096) response.cookies.set(CART_COOKIE, nextToken, { httpOnly: true, sameSite: "lax", secure: request.nextUrl.protocol === "https:", path: "/", maxAge: 60 * 60 * 24 * 30 })
     return response
   } catch (error) {
-    if (error instanceof Error && (error.message.includes("test keys") || error.message.includes("credentials") || error.message.includes("endpoint is invalid"))) return jsonError("Local Stripe test keys and a WooCommerce REST API key must be configured first.", 503)
+    if (error instanceof Error && (error.message.includes("keys are not configured") || error.message.includes("credentials") || error.message.includes("endpoint is invalid"))) return jsonError("Payments are temporarily unavailable. Please try again later.", 503)
     return jsonError("We could not prepare payment. Your card has not been charged.", 502)
   }
 }

@@ -4,10 +4,11 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import { loadStripe } from "@stripe/stripe-js"
 import { useCart } from "@/components/cart/cart-provider"
+import { stripePublishableMode } from "@/lib/stripe-keys"
 import styles from "./checkout.module.css"
 
 const key = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? ""
-const stripePromise = key.startsWith("pk_test_") ? loadStripe(key) : null
+const stripePromise = stripePublishableMode(key) ? loadStripe(key) : null
 
 type Props = { clientSecret: string; orderId?: number; signedIn: boolean }
 
@@ -26,7 +27,7 @@ export default function CheckoutComplete({ clientSecret, orderId, signedIn }: Pr
         if (!stripe) { setMessage("Payment is temporarily unavailable. Please contact us if you were charged."); return }
         const { paymentIntent, error } = await stripe.retrievePaymentIntent(clientSecret)
         if (!active) return
-        if (error || !paymentIntent) { setMessage("We could not verify the payment. Check your Stripe test dashboard before trying again."); return }
+        if (error || !paymentIntent) { setMessage("We could not verify the payment. Please contact us before trying again so you are not charged twice."); return }
         if (paymentIntent.status === "processing") { setMessage("Your payment is processing. We’ll update your order as soon as it’s confirmed."); return }
         if (paymentIntent.status === "requires_payment_method") { setMessage("Payment was not completed. Return to checkout and try another payment method."); return }
         if (paymentIntent.status !== "succeeded") { setMessage("Your payment needs another step. Return to checkout to continue."); return }
