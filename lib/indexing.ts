@@ -4,7 +4,7 @@ import type { Metadata } from "next"
 // robots meta tag on every public page at once. Public pages inherit `siteRobots` from the
 // root layout, so they should not set their own robots value.
 // Private pages (account, cart, checkout) and search results stay noindex either way.
-export const siteIndexable = false
+export const siteIndexable = true
 
 export const siteRobots: Metadata["robots"] = siteIndexable ? { index: true, follow: true } : { index: false, follow: false }
 export const noIndex: Metadata["robots"] = { index: false, follow: false }
