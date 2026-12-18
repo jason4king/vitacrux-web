@@ -79,7 +79,7 @@ export default function ReviewForm({ productId, productName, turnstileSiteKey }:
         </fieldset>
         <label className={styles.textField} htmlFor={`${id}-body`}>Your review</label>
         <textarea id={`${id}-body`} value={body} onChange={event => setBody(event.target.value)} rows={6} maxLength={3000} placeholder="How do the look, fit and finish compare with what you expected?"/>
-        <p className={styles.hint}>{body.trim().length}/3000 · Please describe the piece itself. Reviews that describe health effects are not published.</p>
+        <p className={styles.hint}>{body.trim().length}/3000 · Tell other customers about the look, fit and finish.</p>
         {turnstileSiteKey && <TurnstileWidget siteKey={turnstileSiteKey} action="review" onToken={setToken} resetSignal={resetSignal} className={styles.turnstile}/>}
         {message && <p role="alert" className={styles.error}>{message}</p>}
         <button type="submit" className={styles.submit} disabled={stage === "submitting"}>{stage === "submitting" ? "Sending…" : "Submit review"}</button>
