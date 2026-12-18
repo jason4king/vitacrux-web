@@ -85,7 +85,7 @@ export default function ProductReviews({ productId, productName, initial, turnst
             <ReviewStars rating={review.rating}/>
             <time dateTime={review.date}>{formatDate(review.date)}</time>
           </div>
-          <p className={styles.author}><strong>{review.author}</strong>{review.verified && <span className={styles.verified}>✓ Verified purchase</span>}{review.source === "tiktok" && <span className={styles.source}>via TikTok Shop</span>}</p>
+          <p className={styles.author}><strong>{review.author}</strong>{review.verified && <span className={styles.verified}>✓ Verified purchase</span>}</p>
           {review.body ? <p className={styles.body}>{review.body}</p> : <p className={styles.ratingOnly}>Left a {review.rating}-star rating without a written review.</p>}
           {review.photos.length > 0 && <div className={styles.photos}>{review.photos.map((item, index) => <button type="button" key={item.thumb} className={styles.photo} onClick={() => openViewer(review, index)} aria-label={`View photo ${index + 1} from ${review.author}`}>
             <Image src={item.thumb} alt="" fill sizes="88px"/>
