@@ -8,6 +8,7 @@ const config: NextConfig = {
       { source: "/shop", destination: "/collections", permanent: true },
       // URLs from the previous store that search engines and old links still point to.
       { source: "/products/matthew-19-26-copper-magnetic-bracelet", destination: "/products/matthew-1926-bible-verse-engraved-cross-link-copper-magnetic-bracelet-for-men", statusCode: 301 },
+      { source: "/products/simple-link-copper-magnetic-bracelet", destination: "/products/simple-link-copper-magnetic-bracelet-for-men", statusCode: 301 },
     ]
   },
   images: {
