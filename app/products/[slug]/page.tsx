@@ -32,6 +32,7 @@ import ProductReviews from "../product-reviews"
 import ReviewStars from "../review-stars"
 import { readProductReviews } from "@/lib/woo/reviews"
 import { turnstileConfig } from "@/lib/turnstile"
+import { jsonLdScript, productStructuredData } from "@/lib/product-structured-data"
 
 export const dynamic = "force-dynamic"
 type Props = { params: Promise<{ slug: string }> }
@@ -90,7 +91,8 @@ export default async function ProductPage({ params }: Props) {
   const partnerVariations = partnerProduct?.__typename === "VariableProduct" ? await readProductVariations(partnerProduct.databaseId, partnerProduct.variations?.nodes ?? []).catch(() => []) : []
   const bundlePartner = partnerProduct ? bundleItem(partnerProduct, partnerVariations) : null
   const bundleCurrent = bundlePartner ? bundleItem(product, variations) : null
-  return <><main className={styles.page}><nav className={styles.breadcrumb} aria-label="Breadcrumb"><ol><li><Link href="/">Home</Link></li><li><Link href="/collections">Products</Link></li><li aria-current="page">{name}</li></ol></nav>
+  const structuredData = productStructuredData({ product, variations, description: description || short, images: images.map(image => image.url), currency: currencyCode() })
+  return <>{structuredData && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(structuredData) }}/>}<main className={styles.page}><nav className={styles.breadcrumb} aria-label="Breadcrumb"><ol><li><Link href="/">Home</Link></li><li><Link href="/collections">Products</Link></li><li aria-current="page">{name}</li></ol></nav>
     <div className={styles.hero}><ProductGallery images={images} name={name}/><section className={styles.info} aria-labelledby="product-title"><ProductConfigurationProvider variations={variations}><p className={styles.eyebrow}>The Vitacrux collection</p><h1 id="product-title">{name}</h1>{reviews && reviewCount > 0 && <a className={reviewStyles.ratingLink} href="#reviews"><ReviewStars rating={reviews.summary.average}/><span>{reviews.summary.average.toFixed(1)} · {reviewCount} {reviewCount === 1 ? "review" : "reviews"}</span></a>}<div className={styles.meta}><span>SKU: {product.sku || "Not provided"}</span><span className={styles.stock}>{status}</span></div><ProductPrice type={product.__typename} price={price} regularPrice={displayPrice(product.regularPrice)} isSale={isSale}/>
     <ProductSeries tag={seriesTag?.slug ?? null} label={seriesTag?.name ?? null} currentSlug={slug}/>
     <ProductPurchase productId={product.databaseId} name={name} sku={product.sku} type={product.__typename} stockStatus={product.stockStatus ?? null} variations={variations} showSizingTool={showSizingTool}/>
