@@ -4,7 +4,11 @@ const config: NextConfig = {
   turbopack: { root: process.cwd() },
   // The early /shop catalog preview was retired; send old links to the collections page.
   async redirects() {
-    return [{ source: "/shop", destination: "/collections", permanent: true }]
+    return [
+      { source: "/shop", destination: "/collections", permanent: true },
+      // URLs from the previous store that search engines and old links still point to.
+      { source: "/products/matthew-19-26-copper-magnetic-bracelet", destination: "/products/matthew-1926-bible-verse-engraved-cross-link-copper-magnetic-bracelet-for-men", statusCode: 301 },
+    ]
   },
   images: {
     // Product and blog images live on the R2 asset domain; Next resizes them per device and
