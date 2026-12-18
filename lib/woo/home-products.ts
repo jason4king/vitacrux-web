@@ -47,8 +47,8 @@ function toHomeProduct(product: CatalogProduct): HomeProduct {
   }
 }
 
-// No sales history yet: products marked "Featured" in WooCommerce lead,
-// then the rest of the catalog fills each tab in its default order.
+// No sales history yet: products marked "Featured" in WooCommerce lead, ordered by their
+// "Menu order" (Product data → Advanced), then the rest of the catalog fills each tab in its default order.
 // Best sellers stay copper-only. The collection section lists the remaining copper
 // bracelets, magnetic hematite bracelets and Faith Collection pieces (including
 // rosaries) so the two sections don't repeat.
@@ -58,7 +58,9 @@ export async function readHomeProducts(bestSellerLimit = 3): Promise<HomeProduct
   const pool = catalog
     .filter(product => product.slug && product.stockStatus !== "OUT_OF_STOCK" && [braceletCategory, faithCategory, hematiteCategory].some(slug => inCategory(product, slug)))
     .map((product, index) => ({ product, index }))
-    .sort((a, b) => Number(!!b.product.featured) - Number(!!a.product.featured) || a.index - b.index)
+    .sort((a, b) => Number(!!b.product.featured) - Number(!!a.product.featured)
+      || (a.product.featured && b.product.featured ? (a.product.menuOrder ?? 0) - (b.product.menuOrder ?? 0) : 0)
+      || a.index - b.index)
     .map(({ product }) => product)
   const bracelets = pool.filter(product => inCategory(product, braceletCategory))
   const pick = (audience: "men" | "women") => bracelets.filter(product => matchesAudience(product, audience)).slice(0, bestSellerLimit)
