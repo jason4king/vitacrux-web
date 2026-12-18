@@ -16,8 +16,8 @@ Eligibility is checked in the browser after the click, not rendered into the pag
 
 ## Disclosures and limits
 
-- The TikTok Shop import contains only reviews rated 3 stars and up. The section says so wherever imported reviews appear. The 18 imported reviews that describe health effects were published at the store owner's decision (2026-12-18).
+- The TikTok Shop import contains only reviews rated 3 stars and up. The section used to say so; the store owner had that note removed on 2026-12-18 after being told it is the disclosure that 16 CFR 465.7 (review suppression) relies on. The 18 imported reviews that describe health effects were published at the store owner's decision (2026-12-18).
 - Each page with reviews shows a note that the products are jewelry, not medical devices.
 - There is no `AggregateRating` structured data. Google's review snippet guidelines exclude ratings gathered from other sites, and the imported set is filtered by rating.
-- Collection cards don't show stars yet: a card has no room for the disclosure above.
+- Collection cards don't show stars yet.
 - Customers cannot attach photos to storefront reviews yet.

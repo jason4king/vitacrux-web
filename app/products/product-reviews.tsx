@@ -70,7 +70,6 @@ export default function ProductReviews({ productId, productName, initial, turnst
           })}
         </ul>
       </div>
-      {summary.tiktokCount > 0 && <p className={styles.disclosure}>Includes {summary.tiktokCount} {summary.tiktokCount === 1 ? "review" : "reviews"} from verified purchases in the Vitacrux TikTok Shop. TikTok Shop reviews shown here are those rated 3 stars or higher, published as written.</p>}
 
       <div className={styles.toolbar}>
         {summary.photoCount > 0 && <button type="button" className={styles.chip} aria-pressed={filters.photos} disabled={loading} onClick={() => load({ page: 1, rating: filters.rating, photos: !filters.photos }, false)}>With photos ({summary.photoCount})</button>}
