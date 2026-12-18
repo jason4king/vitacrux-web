@@ -1,0 +1,23 @@
+# Product reviews
+
+Reviews live in WooCommerce as native product reviews, so moderation, average rating and review count stay in WordPress. The storefront reads and submits them through the keyed bridge in the vitacrux-woo `vitacrux-reviews` mu-plugin. See `vitacrux-woo/REVIEWS_IMPORT.md` for the backend endpoints, moderation rules and the TikTok Shop import.
+
+## Storefront
+
+- `lib/woo/reviews.ts`: server-only. `readProductReviews` uses the content cache (tag `store-content`; WordPress revalidates when a review changes) and keeps only expected fields and HTTPS photo URLs. `reviewRequest` calls the status and submit actions.
+- `app/api/reviews/route.ts`:
+  - `GET ?product=&page=&rating=&photos=1` returns one page of published reviews for filters and pagination.
+  - `POST {action:"status"|"submit"}` needs the account session cookie. Submissions also pass the Turnstile check (action `review`) when Turnstile keys are configured, and are limited to 5 an hour per client.
+- `app/products/product-reviews.tsx` shows the product page section: summary, star histogram (filters by rating), "With photos" filter, pagination, photo viewer and Vitacrux replies.
+- `app/products/review-form.tsx`: "Write a review" dialog. It checks eligibility first (signed in, bought the product, not reviewed yet). Submitted reviews are pending until approved in WordPress.
+- The rating line under the product title links to `#reviews`.
+
+Eligibility is checked in the browser after the click, not rendered into the page, because product HTML can be cached at the edge.
+
+## Disclosures and limits
+
+- The TikTok Shop import contains only reviews rated 3 stars and up. The section says so wherever imported reviews appear, and says reviews describing health effects are not published.
+- Each page with reviews shows a note that the products are jewelry, not medical devices.
+- There is no `AggregateRating` structured data. Google's review snippet guidelines exclude ratings gathered from other sites, and the imported set is filtered by rating.
+- Collection cards don't show stars yet: a card has no room for the disclosure above.
+- Customers cannot attach photos to storefront reviews yet.
