@@ -73,7 +73,7 @@ export default function SiteFooter() {
         <div className={styles.brand}><p><em><strong>Vitacrux</strong> brings warm copper tones, thoughtful details and everyday style together.</em></p><address><div className={styles.contactLine}><strong>Support:</strong> <a href="mailto:service@vitacrux.com">service@vitacrux.com</a></div><div className={styles.contactLine}><strong>Call Us:</strong> <a href="tel:+16503805196">+1 (650) 380-5196</a></div></address></div>
       </div>
       <div className={styles.bottom}>
-        <p className={styles.copyright}>© {new Date().getFullYear()} <Link href="/">Vitacrux</Link>. All Rights Reserved</p>
+        <p className={styles.copyright}>© {new Date().getFullYear()} <Link href="/">Vitacrux</Link>. All Rights Reserved. Vitacrux® is a registered trademark in the United States.</p>
         <nav className={styles.policies} aria-label="Policies"><Link href="/pages/privacy-policy">PRIVACY POLICY</Link><Link href="/pages/site-map">SITEMAP</Link><Link href="/pages/terms-conditions">TERMS &amp; CONDITIONS</Link></nav>
         <p className={styles.disclaimer}>Vitacrux jewelry is sold as jewelry, not as a medical device, and is not intended to diagnose, treat, cure or prevent disease. <Link href="/pages/disclaimer">Read full disclaimer.</Link></p>
         <div className={styles.payments}><span>We accept</span>{[{ file: "visa", label: "Visa" }, { file: "master", label: "Mastercard" }, { file: "american_express", label: "American Express" }, { file: "discover", label: "Discover" }].map(method => <Image key={method.file} src={`/footer/${method.file}.svg`} alt={method.label} width={38} height={24}/>)}</div>
