@@ -16,6 +16,7 @@ export type CatalogProduct = {
   productTags?: { nodes: { name: string; slug: string }[] }
   variations?: { nodes: { databaseId: number; attributes: { nodes: { name: string; value: string }[] }; image: Media | null }[] }
   crossSell?: { nodes: ({ slug: string | null } | null)[] | null } | null
+  productVideo?: { url: string; posterUrl: string | null; uploadDate: string | null } | null
 }
 type Page = { products: { nodes: CatalogProduct[]; pageInfo: { hasNextPage: boolean; endCursor: string | null } } }
 const fields = `__typename databaseId name slug sku image { sourceUrl altText }
@@ -67,7 +68,7 @@ export const readAudienceProducts = cache(async () => {
   return products
 })
 export const readProduct = cache(async (slug: string) => {
-  const result = await request(`query Product($slug: String!) { products(first:1,where:{slugIn:[$slug]}) { nodes { ${fields} description shortDescription productCategories { nodes { name slug } } productTags { nodes { name slug } } ... on ProductWithAttributes { attributes { nodes { name options variation } } } ... on SimpleProduct { regularPrice(format: RAW) salePrice(format: RAW) crossSell { nodes { slug } } } ... on VariableProduct { regularPrice(format: RAW) salePrice(format: RAW) crossSell { nodes { slug } } variations(first:100) { nodes { databaseId attributes { nodes { name value } } image { sourceUrl altText } } } } } pageInfo { hasNextPage endCursor } } }`, { slug })
+  const result = await request(`query Product($slug: String!) { products(first:1,where:{slugIn:[$slug]}) { nodes { ${fields} description shortDescription productCategories { nodes { name slug } } productTags { nodes { name slug } } ... on ProductWithAttributes { attributes { nodes { name options variation } } } ... on SimpleProduct { regularPrice(format: RAW) salePrice(format: RAW) crossSell { nodes { slug } } productVideo { url posterUrl uploadDate } } ... on VariableProduct { regularPrice(format: RAW) salePrice(format: RAW) crossSell { nodes { slug } } productVideo { url posterUrl uploadDate } variations(first:100) { nodes { databaseId attributes { nodes { name value } } image { sourceUrl altText } } } } } pageInfo { hasNextPage endCursor } } }`, { slug })
   return result.products.nodes[0] ?? null
 })
 export const readProductSeries = cache(async (tag: string) => {

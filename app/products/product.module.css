@@ -87,3 +87,6 @@
 .addedToast :is(a,button):focus-visible { outline:2px solid #e0b49c; outline-offset:2px; }
 @media (max-width:700px) { .addedToast { left:0; right:0; bottom:0; width:auto; gap:10px; padding:12px 8px calc(12px + env(safe-area-inset-bottom)) 14px; border-radius:0; transform:translateY(calc(100% + 24px)); } .addedToast[data-open] { transform:none; } .addedToastLink { padding:8px 10px; } }
 @media (prefers-reduced-motion:reduce) { .addedToast, .addedToast[data-open] { transition:none; } }
+
+.mainVideo { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:#fff; }
+.playBadge { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); display:grid; place-items:center; width:34px; height:34px; border-radius:50%; background:#252924d9; color:#fff; padding-left:2px; pointer-events:none; }

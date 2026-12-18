@@ -102,6 +102,22 @@ export function productStructuredData({ product, variations, description, images
   }
 }
 
+// schema.org VideoObject for a product video, so it can appear in Google video results.
+export function productVideoStructuredData({ name, description, url, contentUrl, thumbnailUrl, uploadDate }: { name: string; description: string; url: string; contentUrl: string; thumbnailUrl: string | null; uploadDate: string | null }) {
+  // Google requires a thumbnail and an upload date.
+  if (!thumbnailUrl || !uploadDate || Number.isNaN(Date.parse(uploadDate))) return null
+  return {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    name: `${name} video`,
+    description: description.slice(0, 2000) || name,
+    thumbnailUrl,
+    uploadDate,
+    contentUrl,
+    embedUrl: url,
+  }
+}
+
 // Inline-safe JSON for a <script type="application/ld+json"> element.
 export function jsonLdScript(data: unknown) {
   return JSON.stringify(data).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029")
