@@ -11,6 +11,8 @@ export const metadata: Metadata = {
   description,
   alternates: { canonical: "/" },
   openGraph: { title, description, url: "/", siteName: "Vitacrux", type: "website", locale: "en_US", images: [{ url: "/og-home.jpg", width: 1200, height: 630, alt: "Pure copper magnetic bracelets by Vitacrux" }] },
+  // Meta (Facebook) Business Manager domain verification.
+  other: { "facebook-domain-verification": "n4g0nfe42dys6kd30n3ruitqhx2nnh" },
 }
 
 export default async function HomePage() {
