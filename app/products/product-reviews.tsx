@@ -10,12 +10,6 @@ import styles from "./reviews.module.css"
 type Filters = { page: number; rating: number; photos: boolean }
 type Props = { productId: number; productName: string; initial: ReviewPage; turnstileSiteKey: string }
 
-function formatDate(value: string) {
-  if (!value) return ""
-  // Fixed time zone so the server and browser render the same text.
-  return new Date(`${value}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })
-}
-
 export default function ProductReviews({ productId, productName, initial, turnstileSiteKey }: Props) {
   const [data, setData] = useState(initial)
   const [filters, setFilters] = useState<Filters>({ page: 1, rating: 0, photos: false })
@@ -82,14 +76,13 @@ export default function ProductReviews({ productId, productName, initial, turnst
         {data.reviews.map(review => <li key={review.id} className={styles.review}>
           <div className={styles.reviewHead}>
             <ReviewStars rating={review.rating}/>
-            <time dateTime={review.date}>{formatDate(review.date)}</time>
           </div>
           <p className={styles.author}><strong>{review.author}</strong>{review.verified && <span className={styles.verified}>✓ Verified purchase</span>}</p>
           {review.body ? <p className={styles.body}>{review.body}</p> : <p className={styles.ratingOnly}>Left a {review.rating}-star rating without a written review.</p>}
           {review.photos.length > 0 && <div className={styles.photos}>{review.photos.map((item, index) => <button type="button" key={item.thumb} className={styles.photo} onClick={() => openViewer(review, index)} aria-label={`View photo ${index + 1} from ${review.author}`}>
             <Image src={item.thumb} alt="" fill sizes="88px"/>
           </button>)}</div>}
-          {review.reply && <div className={styles.reply}><p><strong>Response from Vitacrux</strong>{review.reply.date && <time dateTime={review.reply.date}>{formatDate(review.reply.date)}</time>}</p><p>{review.reply.body}</p></div>}
+          {review.reply && <div className={styles.reply}><p><strong>Response from Vitacrux</strong></p><p>{review.reply.body}</p></div>}
         </li>)}
       </ol>
       {data.reviews.length === 0 && !loading && <p className={styles.empty}>No reviews match these filters.</p>}

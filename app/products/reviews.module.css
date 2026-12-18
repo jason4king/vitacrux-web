@@ -35,7 +35,6 @@
 .list[aria-busy="true"] { opacity:.55; }
 .review { padding:24px 0; border-bottom:1px solid #e7e1d5; }
 .reviewHead { display:flex; justify-content:space-between; align-items:center; gap:12px; }
-.reviewHead time { font-size:13px; color:#7a7b6e; }
 .author { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; margin:10px 0 8px; font-size:15px; }
 .author strong { font-weight:600; }
 .verified { color:#456045; font-size:13px; }
@@ -48,7 +47,6 @@
 .reply p { margin:0; }
 .reply p:first-child { display:flex; gap:10px; align-items:baseline; margin-bottom:4px; }
 .reply strong { color:#252924; font-weight:600; }
-.reply time { font-size:12px; color:#7a7b6e; }
 .empty { color:#65675c; font-size:16px; }
 .pager { display:flex; justify-content:space-between; align-items:center; gap:15px; margin-top:24px; font-size:14px; color:#65675c; }
 .pager button { min-height:40px; padding:0 16px; border:1px solid #c9c8bd; background:#fffdfa; color:#252924; font:inherit; cursor:pointer; }
