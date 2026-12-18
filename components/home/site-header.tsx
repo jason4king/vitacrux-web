@@ -27,7 +27,7 @@ export default function SiteHeader() {
     <div className={styles.announcement} role="region" aria-label="Store announcements">
       <div className={styles.announcementWindow}><div className={styles.announcementTrack} style={{ animationPlayState: announcementPaused ? "paused" : "running" }}>
         <span>FREE U.S. SHIPPING OVER $39</span>
-        <span>60-DAYS RISK FREE GUARANTEE</span>
+        <span>60-DAY RISK-FREE GUARANTEE</span>
         <span aria-hidden="true">FREE U.S. SHIPPING OVER $39</span>
       </div></div>
       <button className={styles.announcementToggle} type="button" aria-label={announcementPaused ? "Resume announcements" : "Pause announcements"} onClick={() => setAnnouncementPaused(!announcementPaused)}><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">{announcementPaused ? <path d="M4 2 13 8 4 14z"/> : <path d="M4 2h3v12H4zM10 2h3v12h-3z"/>}</svg></button>

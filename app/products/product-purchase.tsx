@@ -60,6 +60,5 @@ export default function ProductPurchase({ productId, name, sku, type, stockStatu
     {soldOut && <p className={styles.previewNote}>This option is currently out of stock.</p>}
     {error && <p className={styles.purchaseError} role="alert">{error}</p>}
     <AddedToast item={message} onClose={closeToast}/>
-    <p className={styles.previewNote}>WooCommerce checks current availability when an item is added.</p>
   </div>
 }

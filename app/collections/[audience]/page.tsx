@@ -5,7 +5,7 @@ import { productListImages } from "@/lib/woo/list-images"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { collectionCopy, readCollections } from "@/lib/woo/collections"
-import { displayPrice } from "@/lib/woo/catalog"
+import { catalogPricePresentation } from "@/lib/woo/catalog"
 import { CollectionsShell } from "../shell"
 import styles from "../collections.module.css"
 
@@ -34,8 +34,8 @@ export default async function CollectionPage({ params, searchParams }: Props) {
     {children.length > 0 && <nav className={styles.related} aria-label="Bracelet styles">{children.map(item => <Link key={item.slug} href={`/collections/${item.slug}`}>{item.name}</Link>)}</nav>}
     <div className={styles.sectionHeading}><h2>{isAudience ? "Your copper collection" : "Explore the collection"}</h2><Link href="/collections">All collections →</Link></div>
     {categories === null ? <div className={styles.empty}><h2>Catalog temporarily unavailable</h2><p>We could not load products. Please try again shortly.</p><Link href={`/collections/${audience}`} className={styles.button}>Try again</Link></div> : products.length === 0 ? <div className={styles.empty}><p className={styles.eyebrow}>A little anticipation</p><h2>{isAudience ? "A considered selection is on its way." : "This collection is taking shape."}</h2><p>{isAudience ? "Products have not yet been assigned by audience. Browse our collections without an audience filter in the meantime." : "No products are currently assigned to this collection. Check back as pieces are introduced, or explore another silhouette."}</p><Link href="/collections" className={styles.button}>Explore all collections</Link></div> : <div className={styles.grid}>{products.map((product, index) => {
-      const { primary: image, secondary } = productListImages(product)
-      return <Link key={product.databaseId} href={`/products/${product.slug}`} className={styles.card}><div className={styles.visual}>{image ? <ProductListImage eager={index < 2} src={image} secondarySrc={secondary} alt={product.image?.altText || product.name || "Copper jewelry"} sizes="(max-width:480px) 90vw,(max-width:800px) 45vw,30vw"/> : <div className={styles.placeholder}><span>V</span></div>}</div><h3>{product.name}</h3><p>{displayPrice(product.price)}</p><p className={styles.note}>SKU: {product.sku || "Not provided"}</p></Link>
+      const { primary: image, secondary } = productListImages(product), price = catalogPricePresentation(product)
+      return <Link key={product.databaseId} href={`/products/${product.slug}`} className={styles.card}><div className={styles.visual}>{image ? <ProductListImage eager={index < 2} src={image} secondarySrc={secondary} alt={product.image?.altText || product.name || "Copper jewelry"} sizes="(max-width:480px) 90vw,(max-width:800px) 45vw,30vw"/> : <div className={styles.placeholder}><span>V</span></div>}</div><h3>{product.name}</h3><div className={styles.productPrice}>{price.from && <span className={styles.pricePrefix}>From</span>}<span className={styles.currentPrice}>{price.current}</span>{price.original && <del>{price.original}</del>}{price.savingsPercent !== null && <span className={styles.savingsBadge}>Save {price.savingsPercent}%</span>}</div></Link>
     })}</div>}
     {category?.products.pageInfo.hasNextPage && <p className={styles.note}>Showing the first 12 products. <Link href={`/collections?category=${encodeURIComponent(audience)}`}>View the full collection →</Link></p>}
     <nav className={styles.related} aria-label="More collections">{categories?.filter(item => item.slug !== audience && !item.parent).map(item => <Link key={item.slug} href={`/collections/${item.slug}`}>{item.name}</Link>)}</nav>
