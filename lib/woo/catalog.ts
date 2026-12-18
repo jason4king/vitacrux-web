@@ -83,6 +83,27 @@ export const readProductSeries = cache(async (tag: string) => {
   }
   return products.filter((product: CatalogProduct) => typeof product.slug === "string" && !!product.slug) as CatalogProduct[]
 })
+export type FeedVariation = {
+  databaseId: number; sku: string | null; price: string | null; regularPrice: string | null; salePrice: string | null
+  stockStatus: string | null; image: Media | null; attributes: { nodes: { name: string; value: string }[] } | null
+}
+export type FeedProduct = Omit<CatalogProduct, "variations"> & { variations?: { nodes: FeedVariation[] } }
+// Every published product with what the Google Merchant Center feed needs.
+export async function readFeedProducts() {
+  const products: FeedProduct[] = []
+  const seen = new Set<string>()
+  let after: string | null = null
+  do {
+    const page = await request(`query FeedCatalog($after:String) { products(first:100,after:$after) { nodes { ${fields} description shortDescription productCategories(first:100) { nodes { name slug } } ... on ProductWithAttributes { attributes { nodes { name options variation } } } ... on VariableProduct { variations(first:100) { nodes { databaseId sku price(format: RAW) regularPrice(format: RAW) salePrice(format: RAW) stockStatus image { sourceUrl altText } attributes { nodes { name value } } } } } } pageInfo { hasNextPage endCursor } } }`, { after })
+    products.push(...page.products.nodes as FeedProduct[])
+    if (!page.products.pageInfo.hasNextPage) break
+    const cursor = page.products.pageInfo.endCursor
+    if (!cursor || seen.has(cursor)) throw new Error("Catalog pagination failed")
+    seen.add(cursor)
+    after = cursor
+  } while (true)
+  return products
+}
 export function publicImage(url: string | null | undefined) {
   if (!url) return null
   try {
