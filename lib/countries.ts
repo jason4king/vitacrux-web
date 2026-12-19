@@ -16,3 +16,13 @@ export const SHIPPING_COUNTRIES = ISO_CODES
 
 const allowed = new Set(SHIPPING_COUNTRIES.map(country => country.code))
 export const isShippingCountry = (code: string) => allowed.has(code.toUpperCase())
+
+// U.S. states we do not ship to: Hawaii and Alaska (store owner, 2026-12-19). Every other
+// U.S. address and every allowed country still ships. In WooCommerce a "Hawaii and Alaska"
+// shipping zone with no shipping methods sits above the "United States (US)" zone, so these
+// addresses get no shipping rate there either. Keep the two lists in sync.
+// The Instagram/Facebook Shop is narrower (contiguous U.S. only); that is set in Meta, not here.
+export const BLOCKED_US_STATES = ["AK", "HI"] as const
+export const BLOCKED_US_STATES_NOTE = "We don't ship to Hawaii or Alaska. We ship to all other U.S. states and most countries worldwide."
+const blockedStates = new Set<string>(BLOCKED_US_STATES)
+export const isShippingAddress = (country: string, state: string) => isShippingCountry(country) && !(country.toUpperCase() === "US" && blockedStates.has(state.trim().toUpperCase()))

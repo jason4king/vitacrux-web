@@ -17,7 +17,8 @@ export type CartItem = {
 export type Cart = {
   items: CartItem[]
   items_count: number
-  totals: { total_items: string; total_price: string; total_tax: string; total_shipping?: string; currency_code: string; currency_minor_unit: number; currency_prefix: string; currency_suffix: string }
+  coupons?: { code: string }[]
+  totals: { total_items: string; total_price: string; total_tax: string; total_shipping?: string; total_discount?: string; currency_code: string; currency_minor_unit: number; currency_prefix: string; currency_suffix: string }
 }
 type CartAction = "add" | "update" | "remove"
 type CartContextValue = { cart: Cart | null; loading: boolean; busy: boolean; error: string; refresh: () => Promise<void>; mutate: (action: CartAction, payload: Record<string, unknown>) => Promise<void> }

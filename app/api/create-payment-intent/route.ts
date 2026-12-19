@@ -6,7 +6,7 @@ import { storeApiRequest } from "@/lib/woo/store-api"
 import { wooRestRequest } from "@/lib/woo/rest-api"
 import { accountCookie, currentCustomer } from "@/lib/woo/account"
 import { isAllowedOrigin } from "@/lib/allowed-origin"
-import { isShippingCountry } from "@/lib/countries"
+import { BLOCKED_US_STATES_NOTE, isShippingAddress, isShippingCountry } from "@/lib/countries"
 import { stripeServerKeys } from "@/lib/stripe-keys"
 import { metaCheckoutMeta } from "@/lib/meta-capi"
 
@@ -185,6 +185,7 @@ export async function POST(request: NextRequest) {
     const action = body?.action === "prepare" ? "prepare" : body?.action === "payment" ? "payment" : ""
     if (!action) return jsonError("Invalid checkout action.", 400)
     if (!address) return jsonError("Enter a valid shipping and billing address.", 400)
+    if (!isShippingAddress(address.country, address.state)) return jsonError(BLOCKED_US_STATES_NOTE, 422)
     // Resolve ownership only from the authenticated, server-side account session.
     // Store API carts use a separate guest session and do not attach this customer.
     const cookieStore = await cookies()
@@ -257,8 +258,11 @@ export async function POST(request: NextRequest) {
     const fees = Array.isArray(cart.fees) ? cart.fees : []
     const cartTotals = cart.totals as Record<string, unknown>
     const shippingTax = minorValue(cartTotals.total_shipping_tax)
-    if (coupons.length || fees.length || shippingTax === null || shippingTax !== 0 || minorValue(cartTotals.total_tax) !== 0) {
-      return jsonError("This local checkout currently cannot safely map coupons, fees, or taxes to a WooCommerce order. Remove them or use a zero-tax cart and retry.", 422)
+    // Coupons are copied to the order by code; WooCommerce recalculates the discount, and the
+    // order total must still equal the cart total below before Stripe is called.
+    const couponLines = coupons.flatMap((coupon: unknown) => coupon && typeof coupon === "object" && typeof (coupon as Record<string, unknown>).code === "string" ? [{ code: (coupon as Record<string, unknown>).code as string }] : [])
+    if (couponLines.length !== coupons.length || fees.length || shippingTax === null || shippingTax !== 0 || minorValue(cartTotals.total_tax) !== 0) {
+      return jsonError("This checkout currently cannot safely map fees or taxes to a WooCommerce order. Please contact us to complete your order.", 422)
     }
     const lineItems = await orderLinesFromCart(cart, Number(total.currency_minor_unit))
     const shippingLines = cart.needs_shipping === true ? orderShippingLines(cart, Number(total.currency_minor_unit), selectedShippingRates) : []
@@ -274,6 +278,7 @@ export async function POST(request: NextRequest) {
       shipping: { ...wcAddress, phone: address.phone, company: "" },
       line_items: lineItems,
       shipping_lines: shippingLines,
+      ...(couponLines.length ? { coupon_lines: couponLines } : {}),
       created_via: "vitacrux-headless",
       meta_data: [
         { key: "_vitacrux_checkout_source", value: "headless-local" },
