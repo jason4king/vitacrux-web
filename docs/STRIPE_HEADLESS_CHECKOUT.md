@@ -38,6 +38,12 @@ stripe listen --forward-to http://localhost:3200/api/stripe-webhook
 
 Copy the listener's signing secret into `STRIPE_WEBHOOK_SECRET`, then restart Next.js. No live-mode webhook endpoint is created by this project.
 
+### Production
+
+Production needs a live-mode webhook endpoint in the Stripe Dashboard, created on 2026-12-19: URL `https://vitacrux.com/api/stripe-webhook`, event `payment_intent.succeeded`, snapshot payload. Its signing secret is `STRIPE_WEBHOOK_SECRET` in the server's `.env.local`. Without the endpoint, paid orders stay "Pending payment" in WooCommerce and no order emails are sent; orders #397 and #407 were paid before the endpoint existed and were reconciled by hand.
+
+New-order, cancelled-order and failed-order emails go to `zhongbo.wang@gmail.com, service@vitacrux.com` (WooCommerce → Settings → Emails). Mail is sent through FluentSMTP, whose SMTP host allows at most 10 messages a minute.
+
 ## Test
 
 Add a test product to the local cart, open `/checkout`, and enter a U.S. test address. Complete a payment with Stripe's test card `4242 4242 4242 4242`, any future expiration date, and any CVC. For an interactive 3DS challenge, use `4000 0000 0000 3220`. Use these values only with Stripe test keys. Verify that Stripe shows a succeeded test PaymentIntent and WooCommerce shows the linked order as paid.
