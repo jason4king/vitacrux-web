@@ -1,4 +1,5 @@
 import type { CatalogProduct } from "./catalog"
+import { spotlightFirst } from "./spotlight"
 
 const normalize = (value: string) => value.toLowerCase().trim().replace(/^pa_/, "").replace(/[ _]+/g, "-")
 export function matchesAudience(product: CatalogProduct, audience: "men" | "women") {
@@ -29,5 +30,5 @@ export function filterAudienceProducts(products: CatalogProduct[], filters: { ca
     if (right === null) return -1
     return (left - right) * (filters.sort === "price-desc" ? -1 : 1)
   })
-  return result
+  return filters.sort === "featured" ? spotlightFirst(result) : result
 }

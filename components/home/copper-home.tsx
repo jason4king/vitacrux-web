@@ -6,7 +6,7 @@ import Link from "next/link"
 import styles from "./copper-home.module.css"
 import SiteHeader from "./site-header"
 import ProductListImage from "@/components/product-list-image"
-import type { HomeProduct, HomeProducts, HomeProductStyle } from "@/lib/woo/home-products"
+import type { HomeBestSellerTab, HomeProduct, HomeProducts, HomeProductStyle } from "@/lib/woo/home-products"
 
 type CollectionFilter = HomeProductStyle | "faith" | "hematite" | null
 const styleTabs: { label: string; style: CollectionFilter }[] = [
@@ -23,6 +23,11 @@ function matchesFilter(item: HomeProduct, filter: CollectionFilter) {
   return item.bracelet && item.style === filter
 }
 const collectionLimit = 6
+const bestSellerTabCopy: Record<HomeBestSellerTab, { label: string; link: string; href: string }> = {
+  men: { label: "MEN'S COPPER BRACELETS", link: "Shop copper bracelets for men", href: "/collections/men" },
+  women: { label: "WOMEN'S COPPER BRACELETS", link: "Shop copper bracelets for women", href: "/collections/women" },
+  rosaries: { label: "ROSARIES", link: "Shop all rosaries", href: "/collections/rosaries" },
+}
 
 function Arrow({ diagonal = false }: { diagonal?: boolean }) {
   return <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d={diagonal ? "M5 19 19 5M5 5h14v14" : "M4 12h16m-6-6 6 6-6 6"} /></svg>
@@ -35,7 +40,10 @@ function DetailIcon({ kind }: { kind: "copper" | "magnet" | "fit" }) {
 
 export default function CopperHome({ products }: { products: HomeProducts | null }) {
   const bestSellers = products?.bestSellers ?? null
-  const [bestSellerTab, setBestSellerTab] = useState<"men" | "women">("men")
+  const spotlight = products?.spotlight ?? null
+  // The rosaries tab only appears when at least one rosary is in stock.
+  const bestSellerTabs = (["men", "women", "rosaries"] as const).filter(tab => tab !== "rosaries" || !!bestSellers?.rosaries.length)
+  const [bestSellerTab, setBestSellerTab] = useState<HomeBestSellerTab>("men")
   const [filter, setFilter] = useState<CollectionFilter>(null)
   const collection = products?.collection ?? []
   const tabs = styleTabs.filter(tab => tab.style === null || collection.some(item => matchesFilter(item, tab.style)))
@@ -56,18 +64,29 @@ export default function CopperHome({ products }: { products: HomeProducts | null
     <section className={styles.bestSellers} aria-labelledby="bestsellers-title">
       <p className={styles.eyebrow}>THE COPPER EDIT</p>
       <h2 id="bestsellers-title">Best Sellers</h2>
-      <div className={styles.bestSellerTabs} role="tablist" aria-label="Explore bracelet collections">
-        {(["men", "women"] as const).map(tab => <button key={tab} id={`bestseller-tab-${tab}`} type="button" role="tab" aria-selected={bestSellerTab === tab} aria-controls={`bestseller-panel-${tab}`} onClick={() => setBestSellerTab(tab)}>{tab === "men" ? "MEN'S COPPER BRACELETS" : "WOMEN'S COPPER BRACELETS"}</button>)}
+      <div className={styles.bestSellerTabs} role="tablist" aria-label="Explore best sellers">
+        {bestSellerTabs.map(tab => <button key={tab} id={`bestseller-tab-${tab}`} type="button" role="tab" aria-selected={bestSellerTab === tab} aria-controls={`bestseller-panel-${tab}`} onClick={() => setBestSellerTab(tab)}>{bestSellerTabCopy[tab].label}</button>)}
       </div>
-      {(["men", "women"] as const).map(tab => <div key={tab} id={`bestseller-panel-${tab}`} role="tabpanel" aria-labelledby={`bestseller-tab-${tab}`} hidden={bestSellerTab !== tab}>
+      {bestSellerTabs.map(tab => <div key={tab} id={`bestseller-panel-${tab}`} role="tabpanel" aria-labelledby={`bestseller-tab-${tab}`} hidden={bestSellerTab !== tab}>
         {bestSellers?.[tab].length ? <div className={styles.bestSellerGrid}>{bestSellers[tab].map((item, index) => <article key={item.id} className={styles.bestSellerCard}>
           <Link href={`/products/${item.slug}`} className={styles.productImage}>{item.image ? <ProductListImage eager={tab === "men" && index === 0} src={item.image} secondarySrc={item.secondaryImage} alt={item.alt} sizes="(max-width:640px) 90vw,30vw"/> : <span className={styles.bestSellerFallback}>V</span>}<span className={styles.bestSellerExplore}>View details <Arrow /></span></Link>
           <p className={styles.bestSellerMaterial}>{item.type.toUpperCase()}</p><h3><Link href={`/products/${item.slug}`}>{item.name}</Link></h3>
           <p className={styles.bestSellerPrice}>{item.price.from && <small>From </small>}<strong>{item.price.current}</strong>{item.price.original && <del>{item.price.original}</del>}</p>
         </article>)}</div> : <p className={styles.bestSellerEmpty}>{bestSellers ? "New pieces are on their way." : "Our best sellers are temporarily unavailable. Please try again shortly."}</p>}
-        <Link href={`/collections/${tab}`} className={styles.bestSellerAll}>Shop copper bracelets for {tab === "men" ? "men" : "women"} <Arrow /></Link>
+        <Link href={bestSellerTabCopy[tab].href} className={styles.bestSellerAll}>{bestSellerTabCopy[tab].link} <Arrow /></Link>
       </div>)}
     </section>
+
+    {spotlight && <section className={styles.spotlight} aria-labelledby="spotlight-title">
+      <Link href={`/products/${spotlight.slug}`} className={`${styles.productImage} ${styles.spotlightImage}`} tabIndex={-1} aria-hidden="true">{spotlight.image ? <ProductListImage src={spotlight.image} secondarySrc={spotlight.secondaryImage} alt="" sizes="(max-width:800px) 90vw,45vw"/> : <span className={styles.bestSellerFallback}>V</span>}</Link>
+      <div className={styles.spotlightContent}>
+        <p className={styles.eyebrow}>{spotlight.eyebrow}</p>
+        <h2 id="spotlight-title">{spotlight.title}</h2>
+        <p className={styles.spotlightCopy}>{spotlight.copy}</p>
+        <p className={styles.bestSellerPrice}>{spotlight.price.from && <small>From </small>}<strong>{spotlight.price.current}</strong>{spotlight.price.original && <del>{spotlight.price.original}</del>}</p>
+        <Link href={`/products/${spotlight.slug}`} className={styles.primary}>{spotlight.cta} <Arrow /></Link>
+      </div>
+    </section>}
 
     <section id="collection" className={styles.collection} aria-labelledby="collection-title">
       <div className={styles.sectionHeading}><div><p className={styles.eyebrow}>SHOP COPPER BRACELETS BY STYLE</p><h2 id="collection-title">A connection that<br/><em>looks like you.</em></h2></div><p>Copper link bracelets, open copper cuffs, cross bracelets and rosaries.<br/>Clean lines, rich texture and that unmistakable copper glow.</p></div>

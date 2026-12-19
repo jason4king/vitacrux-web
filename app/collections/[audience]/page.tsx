@@ -6,6 +6,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { collectionCopy, readCollections } from "@/lib/woo/collections"
 import { catalogPricePresentation } from "@/lib/woo/catalog"
+import { spotlightFirst } from "@/lib/woo/spotlight"
 import { CollectionsShell } from "../shell"
 import styles from "../collections.module.css"
 
@@ -27,7 +28,7 @@ export default async function CollectionPage({ params, searchParams }: Props) {
   const isAudience = audience === "men" || audience === "women"
   const category = categories?.find(item => item.slug === audience)
   if (categories && !category && !isAudience) notFound()
-  const products = category?.products.nodes ?? []
+  const products = spotlightFirst(category?.products.nodes ?? [])
   const children = categories?.filter(item => item.parent?.node.slug === audience) ?? []
   const structured = { "@context": "https://schema.org", "@type": "CollectionPage", name: copy.title, description: copy.description }
   return <CollectionsShell title={copy.title}><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structured).replace(/</g, "\\u003c") }}/><section className={styles.hero}><p className={styles.eyebrow}>The Vitacrux collections</p><h1>{copy.title}</h1><p>{copy.description}</p></section><div className={styles.body}>
