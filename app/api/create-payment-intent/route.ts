@@ -8,6 +8,7 @@ import { accountCookie, currentCustomer } from "@/lib/woo/account"
 import { isAllowedOrigin } from "@/lib/allowed-origin"
 import { isShippingCountry } from "@/lib/countries"
 import { stripeServerKeys } from "@/lib/stripe-keys"
+import { metaCheckoutMeta } from "@/lib/meta-capi"
 
 export const runtime = "nodejs"
 
@@ -277,6 +278,7 @@ export async function POST(request: NextRequest) {
       meta_data: [
         { key: "_vitacrux_checkout_source", value: "headless-local" },
         { key: "vitacrux_cart_fingerprint", value: cartFingerprint },
+        ...metaCheckoutMeta(request),
       ],
     })
     if (!draftResult.response.ok) {

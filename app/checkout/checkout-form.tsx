@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState, type FormEvent } from "react"
+import { useEffect, useRef, useState, type FormEvent } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js"
@@ -9,6 +9,7 @@ import { useCart } from "@/components/cart/cart-provider"
 import { SHIPPING_COUNTRIES } from "@/lib/countries"
 import { stripePublishableMode } from "@/lib/stripe-keys"
 import styles from "./checkout.module.css"
+import { metaContentId, trackMeta } from "@/lib/meta-pixel"
 
 const publishableKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? ""
 const stripePromise = stripePublishableMode(publishableKey) ? loadStripe(publishableKey) : null
@@ -94,6 +95,16 @@ export default function CheckoutForm({ initialAddress, hasSavedAddress }: { init
   const [shippingRates, setShippingRates] = useState<Record<number, string>>({})
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
+  const checkoutTracked = useRef(false)
+
+  // Meta InitiateCheckout, once per visit to the checkout page.
+  useEffect(() => {
+    if (checkoutTracked.current || !cart?.items.length) return
+    checkoutTracked.current = true
+    const minorUnit = cart.totals.currency_minor_unit ?? 2
+    const total = Number(cart.totals.total_items) / 10 ** minorUnit
+    trackMeta("InitiateCheckout", { content_ids: cart.items.map(item => metaContentId(item.id)), content_type: "product", contents: cart.items.map(item => ({ id: metaContentId(item.id), quantity: item.quantity })), num_items: cart.items_count, ...(Number.isFinite(total) ? { value: total, currency: cart.totals.currency_code || "USD" } : {}) })
+  }, [cart])
 
   function update(name: keyof Address, value: string) { setAddress(current => ({ ...current, [name]: value })) }
   const isUS = address.country === "US"

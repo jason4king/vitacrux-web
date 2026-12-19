@@ -4,6 +4,7 @@ import Stripe from "stripe"
 import { storeApiRequest } from "@/lib/woo/store-api"
 import { wooRestRequest } from "@/lib/woo/rest-api"
 import { isAllowedOrigin } from "@/lib/allowed-origin"
+import { metaPurchaseContents } from "@/lib/meta-capi"
 import { matchesStripeMode, stripeServerKeys } from "@/lib/stripe-keys"
 
 export const runtime = "nodejs"
@@ -136,7 +137,8 @@ export async function POST(request: NextRequest) {
       const items = Array.isArray(cart.items) ? cart.items : null
       if (!items) return withCartCookie(request, json({ cleared: false, message: "The cart response was invalid." }, 502), currentToken)
       if (items.length === 0) {
-        const response = json({ cleared: true, orderNumber: String(order.number ?? orderId) })
+        // purchase: browser copy of the Meta Purchase event (deduplicated by event id with the webhook's server event).
+        const response = json({ cleared: true, orderNumber: String(order.number ?? orderId), purchase: { orderId, value: total, currency: "USD", contents: metaPurchaseContents(order) } })
         return withCartCookie(request, response, currentToken)
       }
       const firstItem = items[0] as Record<string, unknown> | undefined

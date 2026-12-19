@@ -1,13 +1,14 @@
 "use client"
 
 import Image from "next/image"
-import { useCallback, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import AddedToast from "./added-toast"
 import { useCart } from "@/components/cart/cart-provider"
 import type { StoreVariation } from "@/lib/woo/store-api"
 import { attributeLabel, optionLabel } from "@/lib/woo/product-content"
 import { useProductConfiguration } from "./product-configuration"
 import styles from "./product.module.css"
+import { metaContentId, trackMeta } from "@/lib/meta-pixel"
 
 function publicImage(url: string | null | undefined) {
   if (!url) return null
@@ -17,9 +18,15 @@ function publicImage(url: string | null | undefined) {
   } catch { return null }
 }
 
-type Props = { productId: number; name: string; sku: string | null; type: string; stockStatus: string | null; variations: StoreVariation[]; showSizingTool: boolean }
+type Props = { productId: number; name: string; sku: string | null; type: string; stockStatus: string | null; variations: StoreVariation[]; showSizingTool: boolean; price: number | null }
 
-export default function ProductPurchase({ productId, name, sku, type, stockStatus, variations, showSizingTool }: Props) {
+function variationPrice(variation: StoreVariation | null) {
+  const minor = variation?.prices.currency_minor_unit ?? 2
+  const value = variation && /^\d+$/.test(variation.prices.price) ? Number(variation.prices.price) / 10 ** minor : NaN
+  return Number.isFinite(value) ? value : null
+}
+
+export default function ProductPurchase({ productId, name, sku, type, stockStatus, variations, showSizingTool, price }: Props) {
   const { loading, busy, mutate } = useCart()
   const { options, selected, setSelected, selectedVariation: configuredVariation } = useProductConfiguration()
   const variable = type === "VariableProduct"
@@ -32,10 +39,16 @@ export default function ProductPurchase({ productId, name, sku, type, stockStatu
   const available = !variable || !!selectedVariation
   const disabled = loading || busy || soldOut || !available || (variable && variations.length === 0)
 
+  useEffect(() => {
+    trackMeta("ViewContent", { content_ids: [metaContentId(productId)], content_type: variable ? "product_group" : "product", content_name: name, ...(price !== null ? { value: price, currency: "USD" } : {}) })
+  }, [productId, variable, name, price])
+
   async function addToCart() {
     setMessage(""); setError("")
     try {
       await mutate("add", { productId, quantity, variation: selectedVariation?.attributes.map(attribute => ({ attribute: attribute.name, value: attribute.value })) ?? [] })
+      const unit = variable ? variationPrice(selectedVariation) : price
+      trackMeta("AddToCart", { content_ids: [metaContentId(selectedVariation?.id ?? productId)], content_type: "product", content_name: name, contents: [{ id: metaContentId(selectedVariation?.id ?? productId), quantity }], ...(unit !== null ? { value: Math.round(unit * quantity * 100) / 100, currency: "USD" } : {}) })
       setMessage(quantity > 1 ? `${name} × ${quantity}` : name)
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "This item could not be added to your bag.")

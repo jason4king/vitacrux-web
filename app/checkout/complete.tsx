@@ -6,11 +6,24 @@ import { loadStripe } from "@stripe/stripe-js"
 import { useCart } from "@/components/cart/cart-provider"
 import { stripePublishableMode } from "@/lib/stripe-keys"
 import styles from "./checkout.module.css"
+import { trackMeta } from "@/lib/meta-pixel"
 
 const key = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? ""
 const stripePromise = stripePublishableMode(key) ? loadStripe(key) : null
 
 type Props = { clientSecret: string; orderId?: number; signedIn: boolean }
+
+// Meta Purchase from the browser, once per order on this device. The Stripe webhook sends
+// the same event server-side with the same event id; Meta counts it once.
+function trackPurchase(purchase: unknown) {
+  if (!purchase || typeof purchase !== "object") return
+  const { orderId, value, currency, contents } = purchase as { orderId?: unknown; value?: unknown; currency?: unknown; contents?: unknown }
+  if (!Number.isSafeInteger(orderId) || typeof value !== "number" || typeof currency !== "string" || !Array.isArray(contents)) return
+  const key = `vitacrux_meta_purchase_${orderId}`
+  try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, "1") } catch { /* storage unavailable: send anyway, Meta deduplicates by event id */ }
+  const items = contents as { id: string; quantity: number; item_price?: number }[]
+  trackMeta("Purchase", { value, currency, content_type: "product", content_ids: items.map(item => item.id), contents: items, num_items: items.reduce((sum, item) => sum + item.quantity, 0) }, `purchase-${orderId}`)
+}
 
 export default function CheckoutComplete({ clientSecret, orderId, signedIn }: Props) {
   const [message, setMessage] = useState("Verifying your payment with Stripe…")
@@ -47,6 +60,7 @@ export default function CheckoutComplete({ clientSecret, orderId, signedIn }: Pr
           })
           const result = await response.json()
           if (response.ok && result.cleared === true) {
+            trackPurchase(result.purchase)
             await refreshCart()
             if (active) { setMessage(`Payment received. Your bag is clear. We’re confirming order #${result.orderNumber}.`); setConfirmed(true) }
             return

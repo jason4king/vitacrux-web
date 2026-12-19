@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import Stripe from "stripe"
 import { wooRestRequest } from "@/lib/woo/rest-api"
+import { sendMetaPurchase } from "@/lib/meta-capi"
 import { matchesStripeMode, stripeServerKeys } from "@/lib/stripe-keys"
 
 export const runtime = "nodejs"
@@ -52,6 +53,8 @@ export async function POST(request: NextRequest) {
 
     const { response: updateResponse } = await wooRestRequest(`orders/${orderId}`, "PUT", { set_paid: true, transaction_id: intent.id, payment_method: "stripe", payment_method_title: "Credit or debit card" })
     if (!updateResponse.ok) return NextResponse.json({ message: "WooCommerce could not record the successful payment." }, { status: 502 })
+    // Sent only on the first successful update, so Stripe retries never repeat it.
+    await sendMetaPurchase(order)
     return NextResponse.json({ received: true })
   } catch {
     return NextResponse.json({ message: "Payment order synchronization failed." }, { status: 502 })

@@ -3,6 +3,7 @@ import { Fraunces, Figtree } from "next/font/google"
 import "./globals.css"
 import { CartProvider } from "@/components/cart/cart-provider"
 import SiteFooter from "@/components/site-footer"
+import MetaPixel from "@/components/meta-pixel"
 import { siteUrl } from "@/lib/site-url"
 import { siteRobots } from "@/lib/indexing"
 
@@ -17,5 +18,5 @@ export const metadata: Metadata = {
   robots: siteRobots,
 }
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="en-US" data-scroll-behavior="smooth"><body className={`${display.variable} ${body.variable}`}><CartProvider>{children}<SiteFooter/></CartProvider></body></html>
+  return <html lang="en-US" data-scroll-behavior="smooth"><body className={`${display.variable} ${body.variable}`}><CartProvider>{children}<SiteFooter/></CartProvider><MetaPixel/></body></html>
 }
