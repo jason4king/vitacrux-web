@@ -1,0 +1,59 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1000px;height:1500px;overflow:hidden}
+body{background:#faf8f4;color:#252924;font-family:Arial,sans-serif;position:relative}
+.frame{position:absolute;inset:28px;border:1.5px solid #c9c1b4}
+header{text-align:center;padding:54px 60px 0}
+.eyebrow{letter-spacing:.32em;font-size:17px;color:#9d583b;font-weight:700}
+h1{font-family:Georgia,serif;font-weight:500;font-size:76px;line-height:1.02;margin:14px 0 12px}
+.sub{font-size:24px;color:#5b5a52}
+.rule{width:90px;height:2px;background:#9d583b;margin:20px auto 0}
+.diagram{display:flex;justify-content:center;margin-top:18px}
+.diagram svg{width:430px;height:500px}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:11px 46px;padding:0 82px;margin-top:22px;counter-reset:s}
+.step{display:flex;gap:16px;align-items:flex-start}
+.n{flex:none;width:40px;height:40px;border-radius:50%;background:#252924;color:#fff;font-weight:700;font-size:19px;display:flex;align-items:center;justify-content:center}
+.step h3{font-family:Georgia,serif;font-weight:600;font-size:22px;margin:1px 0 4px}
+.step p{font-size:17.5px;line-height:1.32;color:#3f413b}
+.myst{margin:24px 82px 0;border-top:1.5px solid #c9c1b4;padding-top:18px;text-align:center}
+.myst h2{font-family:Georgia,serif;font-weight:500;font-size:28px;margin-bottom:14px}
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.m{background:#f1ebe1;border-radius:10px;padding:13px 8px}
+.m b{display:block;font-family:Georgia,serif;font-size:21px;color:#7d4529;margin-bottom:4px}
+.m span{font-size:15.5px;color:#3f413b}
+footer{position:absolute;left:0;right:0;bottom:50px;text-align:center}
+footer .brand{font-family:Georgia,serif;font-size:30px;letter-spacing:.2em}
+footer .url{font-size:17px;color:#5b5a52;margin-top:6px}
+</style></head><body><div class="frame"></div>
+<header><div class="eyebrow">A SIMPLE STEP-BY-STEP GUIDE</div><h1>How to Pray<br>the Rosary</h1><div class="sub">Every bead, every prayer — in eight easy steps</div><div class="rule"></div></header>
+<div class="diagram" id="d"></div>
+<div class="steps">
+<div class="step"><div class="n">1</div><div><h3>Hold the crucifix</h3><p>Sign of the Cross, then the Apostles’ Creed.</p></div></div>
+<div class="step"><div class="n">5</div><div><h3>Next large bead</h3><p>Announce the mystery, then pray the Our Father.</p></div></div>
+<div class="step"><div class="n">2</div><div><h3>First large bead</h3><p>Pray the Our Father.</p></div></div>
+<div class="step"><div class="n">6</div><div><h3>Ten small beads</h3><p>A Hail Mary on each bead, reflecting on the mystery.</p></div></div>
+<div class="step"><div class="n">3</div><div><h3>Three small beads</h3><p>A Hail Mary on each — for faith, hope and charity.</p></div></div>
+<div class="step"><div class="n">7</div><div><h3>After each decade</h3><p>Glory Be and the Fatima Prayer. <span style="white-space:nowrap">Repeat 5–7</span> for all five decades.</p></div></div>
+<div class="step"><div class="n">4</div><div><h3>On the chain</h3><p>Pray the Glory Be.</p></div></div>
+<div class="step"><div class="n">8</div><div><h3>At the centerpiece</h3><p>Hail, Holy Queen, the closing prayer and the Sign of the Cross.</p></div></div>
+</div>
+<div class="myst"><h2>Which mysteries today?</h2><div class="mgrid">
+<div class="m"><b>Joyful</b><span>Monday · Saturday</span></div>
+<div class="m"><b>Sorrowful</b><span>Tuesday · Friday</span></div>
+<div class="m"><b>Glorious</b><span>Wednesday · Sunday</span></div>
+<div class="m"><b>Luminous</b><span>Thursday</span></div>
+</div></div>
+<footer><div class="brand">VITACRUX</div><div class="url">Full prayers &amp; printable guide · vitacrux.com</div></footer>
+<script>
+const CX=200,CY=205,R=150,S=55,pt=s=>{const a=(90-s*360/S)*Math.PI/180;return{x:CX+R*Math.cos(a),y:CY+R*Math.sin(a)}},L=s=>[11,22,33,44].includes(s);
+const m=pt(0);const pend=[{y:m.y+34,l:1},{y:m.y+58},{y:m.y+76},{y:m.y+94},{y:m.y+120,l:1}].reverse();
+const fd=pt(5),fl=pt(11);
+const mk=(n,x,y,tx,ty)=>`<line x1="${x}" y1="${y}" x2="${tx}" y2="${ty}" stroke="#a79f92"/><circle cx="${tx}" cy="${ty}" r="11" fill="#252924"/><text x="${tx}" y="${ty+4}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="Arial">${n}</text>`;
+let s=`<svg viewBox="-15 45 430 500"><circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="#c9c1b4" stroke-width="1.5"/><line x1="${m.x}" y1="${m.y}" x2="${m.x}" y2="${m.y+150}" stroke="#c9c1b4" stroke-width="1.5"/>`;
+for(let i=1;i<S;i++){const p=pt(i);s+=`<circle cx="${p.x}" cy="${p.y}" r="${L(i)?8.5:5.5}" fill="${L(i)?'#9d583b':'#2f302b'}"/>`}
+s+=`<path d="M ${m.x-13} ${m.y-10} h 26 l -4 20 q -9 7 -18 0 z" fill="#c08a64" stroke="#7d4529" stroke-width="1.5"/>`;
+pend.forEach(b=>s+=`<circle cx="${m.x}" cy="${b.y}" r="${b.l?8.5:5.5}" fill="${b.l?'#9d583b':'#2f302b'}"/>`);
+s+=`<g transform="translate(${m.x} ${m.y+136})"><rect x="-4.5" width="9" height="62" rx="1.5" fill="#2f302b"/><rect x="-19" y="15" width="38" height="9" rx="1.5" fill="#2f302b"/></g>`;
+s+=mk(1,m.x+20,m.y+160,m.x+70,m.y+168)+mk(2,m.x+10,pend[0].y,m.x+70,pend[0].y)+mk(3,m.x+8,pend[2].y,m.x+70,pend[2].y+2)+mk(4,m.x-3,pend[3].y-12,m.x-64,m.y+66)+mk(5,m.x-10,pend[4].y,m.x-64,m.y+32)+mk(6,fd.x+7,fd.y,fd.x+46,fd.y+10)+mk(7,fl.x+10,fl.y,fl.x+42,fl.y-6)+mk(8,m.x+13,m.y+2,m.x+64,m.y+22);
+document.getElementById('d').innerHTML=s+'</svg>';
+</script></body></html>
