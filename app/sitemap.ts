@@ -17,6 +17,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: url("/collections/men"), changeFrequency: "weekly", priority: 0.9 },
     { url: url("/collections/women"), changeFrequency: "weekly", priority: 0.9 },
     { url: url("/blog"), changeFrequency: "weekly", priority: 0.5 },
+    { url: url("/pages/how-to-pray-the-rosary"), changeFrequency: "yearly", priority: 0.6 },
   ]
   // Only categories with copy and at least one product; planned empty categories stay out.
   const collections = await readCollections().catch(() => [])
