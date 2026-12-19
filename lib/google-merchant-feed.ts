@@ -9,7 +9,8 @@ import { siteUrl } from "@/lib/site-url"
 // links to its product page with ?variant=<id>, which preselects that option on the page.
 
 const BRAND = "Vitacrux"
-type Item = Record<string, string | string[]>
+export type FeedItem = Record<string, string | string[]>
+type Item = FeedItem
 
 function escapeXml(value: string) {
   // Drop characters XML 1.0 does not allow, then escape markup.
@@ -150,12 +151,9 @@ function variationItem(product: FeedProduct, variation: FeedVariation, currency:
   }
 }
 
-function renderItem(item: Item) {
-  const lines = Object.entries(item).flatMap(([key, value]) => (Array.isArray(value) ? value : [value]).map(entry => `      <${key}>${escapeXml(entry)}</${key}>`))
-  return `    <item>\n${lines.join("\n")}\n    </item>`
-}
-
-export async function buildGoogleMerchantFeed() {
+// Every feed item, in Google's field names. Other feeds (Meta) map from these so all
+// channels list the same ids, prices, links and images.
+export async function buildFeedItems() {
   const currency = currencyCode()
   const products = await readFeedProducts()
   const items: Item[] = []
@@ -167,6 +165,16 @@ export async function buildGoogleMerchantFeed() {
       const item = simpleItem(product, currency); if (item) items.push(item)
     }
   }
+  return items
+}
+
+function renderItem(item: Item) {
+  const lines = Object.entries(item).flatMap(([key, value]) => (Array.isArray(value) ? value : [value]).map(entry => `      <${key}>${escapeXml(entry)}</${key}>`))
+  return `    <item>\n${lines.join("\n")}\n    </item>`
+}
+
+export async function buildGoogleMerchantFeed() {
+  const items = await buildFeedItems()
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
   <channel>
