@@ -1,10 +1,10 @@
 "use client"
 
 import { useState } from "react"
-import Image from "next/image"
 import Link from "next/link"
 import styles from "./copper-home.module.css"
 import SiteHeader from "./site-header"
+import HeroCarousel from "./hero-carousel"
 import ProductListImage from "@/components/product-list-image"
 import type { HomeBestSellerTab, HomeProduct, HomeProducts, HomeProductStyle } from "@/lib/woo/home-products"
 
@@ -52,12 +52,7 @@ export default function CopperHome({ products }: { products: HomeProducts | null
     <a href="#collection" className={styles.skip}>Skip to collection</a>
     <SiteHeader/>
 
-    <section className={styles.hero} aria-labelledby="hero-title">
-      <Image src="/woo-home/copper-editorial.webp" alt="Pure copper magnetic link bracelet and copper cuff on warm stone" fill priority fetchPriority="high" sizes="100vw" className={styles.heroImage} />
-      <div className={styles.heroShade} />
-      <div className={styles.heroContent}><h1 id="hero-title" className={styles.eyebrow}>Copper magnetic bracelets for men &amp; women</h1><p className={styles.heroTitle}>Pure copper.<br/><em>Real character.</em></p><p className={styles.heroCopy}>Classic link bracelets and open copper cuffs,<br className={styles.desktopBreak}/> made in solid copper to wear every day.</p><a href="#collection" className={styles.primary}>Shop bracelets <Arrow /></a><a href="#copper" className={styles.textLink}>Get to know copper <span aria-hidden="true">↓</span></a></div>
-      <div className={styles.heroFoot}><span>WARM BY NATURE. DISTINCTLY YOURS.</span><span>01 / THE EVERYDAY EDIT</span></div>
-    </section>
+    <HeroCarousel/>
 
     <div className={styles.values}><span><i>01</i> Warm copper character</span><span><i>02</i> Magnetic details</span><span><i>03</i> Considered everyday style</span></div>
 

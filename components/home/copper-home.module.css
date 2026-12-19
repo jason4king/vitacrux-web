@@ -111,3 +111,23 @@
 .spotlightCopy { color:#5f6157; font-size:18px; line-height:1.75; margin:0 0 22px; }
 .spotlightContent .primary { margin-top:30px; }
 @media(max-width:800px) { .spotlight { grid-template-columns:1fr; padding:50px 5%; gap:28px; } }
+
+.heroCarousel { position:relative; display:grid; }
+.heroCarousel > .hero { grid-area:1/1; transition:opacity .8s ease, visibility .8s; }
+.heroCarousel > .hero[data-active="false"] { opacity:0; visibility:hidden; }
+.rosaryHero { background:#1c1915; color:#f4efe6; }
+.rosaryHeroPhoto { position:absolute; top:0; bottom:0; right:0; width:58%; z-index:-2; }.rosaryHeroPhoto .heroImage { object-position:center 40%; }
+.rosaryHero .heroShade { background:linear-gradient(90deg,#1c1915 0%,#1c1915 42%,#1c1915cc 48%,#1c191500 62%); }
+.rosaryHero .eyebrow { color:#d9a27f; }.rosaryHero .heroTitle em { color:#d9a27f; }.rosaryHero .heroCopy { color:#d8d2c6; }
+.rosaryHero .primary { background:var(--copper); }.rosaryHero .primary:hover { background:#b86a48; }.rosaryHero .heroFoot { color:#a79f92; }
+.heroControls { position:absolute; left:50%; bottom:18px; transform:translateX(-50%); display:flex; align-items:center; gap:4px; z-index:2; }
+.heroControls button { border:0; background:none; padding:14px 6px; min-height:44px; display:grid; place-items:center; color:#615b50; }
+.heroControls button span { display:block; width:30px; height:3px; background:currentColor; opacity:.35; transition:opacity .3s; }
+.heroControls button[aria-current="true"] span { opacity:1; }
+.heroCarousel:has(.rosaryHero[data-active="true"]) .heroControls button { color:#e8e0d2; }
+.heroPause { width:44px; }
+@media(max-width:950px) { .rosaryHero .heroShade { background:linear-gradient(90deg,#1c1915 0%,#1c1915ee 40%,#1c191500 75%); } }
+@media(max-width:640px) { .rosaryHeroPhoto { top:auto; left:0; width:100%; height:52%; }.rosaryHero .heroShade { background:linear-gradient(180deg,#1c1915 0%,#1c1915 48%,#1c191588 55%,#1c191500 68%); }.heroControls { bottom:auto; top:6px; } }
+
+@media(max-width:640px) { .rosaryHero .hero .heroTitle, .rosaryHero .heroTitle { font-size:clamp(30px,8.6vw,40px); } }
+@media(max-width:640px) { .desktopBreak { display:none; } }
