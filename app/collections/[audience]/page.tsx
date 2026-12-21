@@ -18,7 +18,10 @@ function copyFor(slug: string): { title: string; description: string; seoTitle?:
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { audience } = await params; const copy = copyFor(audience)
   if (!copy) return { title: "Collection not found", robots: { index: false, follow: false } }
-  return { title: copy.seoTitle ?? copy.title, description: copy.description, alternates: { canonical: `/collections/${audience}` }, openGraph: { title: `${copy.seoTitle ?? copy.title} | Vitacrux`, description: copy.description, type: "website", url: `/collections/${audience}`, siteName: "Vitacrux", images: [{ url: "/og-home.jpg", width: 1200, height: 630, alt: "Pure copper magnetic bracelets by Vitacrux" }] } }
+  // A collection with no products yet stays reachable but is kept out of search results until it has some.
+  const category = audience === "men" || audience === "women" ? null : (await readCollections().catch(() => null))?.find(item => item.slug === audience)
+  const empty = !!category && category.products.nodes.length === 0
+  return { ...(empty ? { robots: { index: false, follow: true } } : {}), title: copy.seoTitle ?? copy.title, description: copy.description, alternates: { canonical: `/collections/${audience}` }, openGraph: { title: `${copy.seoTitle ?? copy.title} | Vitacrux`, description: copy.description, type: "website", url: `/collections/${audience}`, siteName: "Vitacrux", images: [{ url: "/og-home.jpg", width: 1200, height: 630, alt: "Pure copper magnetic bracelets by Vitacrux" }] } }
 }
 export default async function CollectionPage({ params, searchParams }: Props) {
   const { audience } = await params; const copy = copyFor(audience)
@@ -40,6 +43,6 @@ export default async function CollectionPage({ params, searchParams }: Props) {
     })}</div>}
     {category?.products.pageInfo.hasNextPage && <p className={styles.note}>Showing the first 12 products. <Link href={`/collections?category=${encodeURIComponent(audience)}`}>View the full collection →</Link></p>}
     {copy.about && <section className={styles.about}><h2>{copy.about.heading}</h2>{copy.about.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}</section>}
-    <nav className={styles.related} aria-label="More collections">{categories?.filter(item => item.slug !== audience && !item.parent).map(item => <Link key={item.slug} href={`/collections/${item.slug}`}>{item.name}</Link>)}</nav>
+    <nav className={styles.related} aria-label="More collections">{categories?.filter(item => item.slug !== audience && !item.parent && item.products.nodes.length > 0).map(item => <Link key={item.slug} href={`/collections/${item.slug}`}>{item.name}</Link>)}</nav>
   </div></CollectionsShell>
 }
