@@ -28,7 +28,7 @@ export const audienceCopy: Record<"men" | "women", AudienceCopy> = {
   },
   women: {
     title: "Women’s Copper Magnetic Jewelry",
-    description: "Shop Vitacrux copper magnetic jewelry for women. Browse bracelets, compare colors and prices, and find your everyday style.",
+    description: "Shop copper magnetic jewelry for women — hammered and heart cuffs, sculpted leaf and cross link bracelets and more. Free U.S. shipping over $39 and a 60-day guarantee.",
     intro: "Copper pieces for your everyday style. Find your fit, finish and favorite silhouette.",
     hematite: "Looking for something beaded? Our magnetic hematite bracelets for women feature polished dark-gray hematite beads with a soft metallic shine.",
   },
