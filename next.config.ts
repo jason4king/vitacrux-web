@@ -12,6 +12,8 @@ const config: NextConfig = {
       { source: "/products/centered-cross-copper-bracelet", destination: "/products/2x-cross-centered-copper-magnetic-bracelet-for-men", statusCode: 301 },
       { source: "/categories/bracelets", destination: "/collections/copper-magnetic-bracelets", statusCode: 301 },
       { source: "/categories/necklaces", destination: "/collections/rosaries", statusCode: 301 },
+      // The blog copy of the rosary guide was merged into the guide page (2026-12-21).
+      { source: "/blog/how-to-pray-the-rosary", destination: "/pages/how-to-pray-the-rosary", statusCode: 301 },
       // Any other old category page goes to the collections overview.
       { source: "/categories/:path*", destination: "/collections", statusCode: 301 },
     ]
