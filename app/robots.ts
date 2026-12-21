@@ -6,7 +6,9 @@ import { siteUrl } from "@/lib/site-url"
 export default function robots(): MetadataRoute.Robots {
   if (!siteIndexable) return { rules: { userAgent: "*", disallow: "/" } }
   return {
-    rules: { userAgent: "*", allow: "/", disallow: ["/account", "/cart", "/checkout", "/api/"] },
+    // Account, cart and checkout stay crawlable so Google can see their noindex tag; blocking them
+    // in robots.txt left their URLs indexed without content ("Indexed, though blocked by robots.txt").
+    rules: { userAgent: "*", allow: "/", disallow: ["/api/"] },
     sitemap: new URL("/sitemap.xml", siteUrl).href,
   }
 }
