@@ -10,6 +10,12 @@ const config: NextConfig = {
       { source: "/products/matthew-19-26-copper-magnetic-bracelet", destination: "/products/matthew-1926-bible-verse-engraved-cross-link-copper-magnetic-bracelet-for-men", statusCode: 301 },
       { source: "/products/simple-link-copper-magnetic-bracelet", destination: "/products/simple-link-copper-magnetic-bracelet-for-men", statusCode: 301 },
       { source: "/products/centered-cross-copper-bracelet", destination: "/products/2x-cross-centered-copper-magnetic-bracelet-for-men", statusCode: 301 },
+      { source: "/products/square-link-pure-copper-bracelet", destination: "/products/square-link-copper-magnetic-bracelet-for-men", statusCode: 301 },
+      { source: "/products/hammered-pure-copper-magnetic-cuff", destination: "/products/hammered-textured-copper-magnetic-cuff-bracelet-for-women", statusCode: 301 },
+      { source: "/products/blue-stone-leaf-copper-bracelet", destination: "/products/blue-turquoise-leaf-design-copper-magnetic-bracelet-for-women", statusCode: 301 },
+      { source: "/products/catholic-rosary", destination: "/collections/rosaries", statusCode: 301 },
+      { source: "/products/crystal-leaf-pure-copper-bracelet", destination: "/products/sculpted-leaf-link-design-copper-magnetic-bracelet-for-women", statusCode: 301 },
+      { source: "/products/fold-over-clasp-pure-copper-bracelet", destination: "/products/3x-triple-power-copper-magnetic-bracelet-for-men", statusCode: 301 },
       { source: "/categories/bracelets", destination: "/collections/copper-magnetic-bracelets", statusCode: 301 },
       { source: "/categories/necklaces", destination: "/collections/rosaries", statusCode: 301 },
       // The blog copy of the rosary guide was merged into the guide page (2026-12-21).

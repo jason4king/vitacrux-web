@@ -10,9 +10,18 @@ import styles from "./collections.module.css"
 
 type Props = { searchParams: Promise<{ category?: string | string[]; after?: string | string[] }> }
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
-  const { category } = await searchParams
+  const { category, after } = await searchParams
   const copy = typeof category === "string" && Object.hasOwn(collectionCopy, category) ? collectionCopy[category] : null
-  return { title: copy?.seoTitle ?? copy?.title ?? "All Collections", description: copy?.description ?? "Browse every Vitacrux collection — copper magnetic bracelets, cuffs, rings, necklaces, anklets and rosaries in one catalog." }
+  return { title: copy?.seoTitle ?? copy?.title ?? "All Collections", description: copy?.description ?? "Browse every Vitacrux collection — copper magnetic bracelets, cuffs, rings, necklaces, anklets and rosaries in one catalog.", alternates: { canonical: collectionsCanonical(copy ? category as string : null, typeof after === "string" && after.length < 512 ? after : null) } }
+}
+// Canonical for the catalog: only content-defining parameters are kept (utm_* and the like are dropped).
+// A category's first page is the same listing as its own collection page; paginated pages point to themselves.
+function collectionsCanonical(category: string | null, after: string | null) {
+  if (category && !after) return `/collections/${category}`
+  const query = new URLSearchParams()
+  if (category) query.set("category", category)
+  if (after) query.set("after", after)
+  return "/collections" + (query.size ? "?" + query.toString() : "")
 }
 export default async function CollectionsPage({ searchParams }: Props) {
   const params = await searchParams
