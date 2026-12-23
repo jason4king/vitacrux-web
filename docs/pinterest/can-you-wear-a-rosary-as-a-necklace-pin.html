@@ -1,0 +1,75 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1000px;height:1500px;overflow:hidden}
+body{background:#faf8f4;color:#252924;font-family:Arial,sans-serif;position:relative}
+.frame{position:absolute;inset:28px;border:1.5px solid #c9c1b4}
+header{text-align:center;padding:54px 60px 0}
+.eyebrow{letter-spacing:.32em;font-size:17px;color:#9d583b;font-weight:700}
+h1{font-family:Georgia,serif;font-weight:500;font-size:70px;line-height:1.04;margin:14px 0 0}
+.rule{width:90px;height:2px;background:#9d583b;margin:22px auto 0}
+.hero{display:flex;align-items:center;gap:30px;padding:0 82px;margin-top:22px}
+.hero svg{flex:none;width:330px;height:390px}
+.answer .yes{font-family:Georgia,serif;font-size:120px;line-height:1;color:#9d583b}
+.answer p{font-size:25px;line-height:1.38;color:#3f413b;margin-top:12px}
+.answer p b{color:#252924}
+.answer .canon{font-size:17px;color:#6d6b62;margin-top:14px;font-style:italic}
+h2{font-family:Georgia,serif;font-weight:500;font-size:30px;text-align:center;margin-bottom:16px}
+.vs{margin:22px 82px 0;border-top:1.5px solid #c9c1b4;padding-top:20px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.col{background:#f1ebe1;border-radius:10px;padding:16px 20px}
+.col b{display:block;font-family:Georgia,serif;font-size:23px;color:#7d4529;margin-bottom:6px}
+.col span{font-size:17px;line-height:1.38;color:#3f413b}
+.tips{margin:24px 82px 0;border-top:1.5px solid #c9c1b4;padding-top:20px}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px 46px}
+.step{display:flex;gap:16px;align-items:flex-start}
+.n{flex:none;width:40px;height:40px;border-radius:50%;background:#252924;color:#fff;font-weight:700;font-size:19px;display:flex;align-items:center;justify-content:center}
+.step h3{font-family:Georgia,serif;font-weight:600;font-size:22px;margin:1px 0 4px}
+.step p{font-size:17.5px;line-height:1.32;color:#3f413b}
+.faq{margin:24px 82px 0;border-top:1.5px solid #c9c1b4;padding-top:20px}
+.qgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.q{background:#f1ebe1;border-radius:10px;padding:14px 8px;text-align:center}
+.q span{display:block;font-size:17px;color:#3f413b;margin-bottom:4px}
+.q b{font-family:Georgia,serif;font-size:26px;color:#7d4529}
+footer{position:absolute;left:0;right:0;bottom:50px;text-align:center}
+footer .brand{font-family:Georgia,serif;font-size:30px;letter-spacing:.2em}
+footer .url{font-size:17px;color:#5b5a52;margin-top:6px}
+</style></head><body><div class="frame"></div>
+<header><div class="eyebrow">WHAT CATHOLICS SHOULD KNOW</div><h1>Can You Wear a Rosary<br>as a Necklace?</h1><div class="rule"></div></header>
+<div class="hero"><div id="d"></div>
+<div class="answer"><div class="yes">Yes.</div><p>No Church law forbids it. <b>What matters is why you wear it and how you treat it.</b></p><p class="canon">A rosary is a sacramental — treat it with reverence (Code of Canon Law, can. 1171).</p></div></div>
+<div class="vs"><h2>Rosary vs. rosary necklace</h2><div class="cols">
+<div class="col"><b>Traditional rosary</b><span>A loose loop made to be held in your hands. No clasp, and thin wire links aren’t built for all-day wear.</span></div>
+<div class="col"><b>Rosary necklace</b><span>Made to be worn, yet still a full rosary: five decades, centerpiece and crucifix to pray anywhere.</span></div>
+</div></div>
+<div class="tips"><h2>Wear it with reverence</h2><div class="tgrid">
+<div class="step"><div class="n">1</div><div><h3>Pray with it</h3><p>Even one decade a day turns jewelry into prayer.</p></div></div>
+<div class="step"><div class="n">3</div><div><h3>Take it off</h3><p>For sports, the gym, swimming and sleep.</p></div></div>
+<div class="step"><div class="n">2</div><div><h3>Inside or outside</h3><p>Both are common. Tuck it in to keep your faith private.</p></div></div>
+<div class="step"><div class="n">4</div><div><h3>Ask for a blessing</h3><p>A priest or deacon can bless your new rosary.</p></div></div>
+</div></div>
+<div class="faq"><h2>Quick answers</h2><div class="qgrid">
+<div class="q"><span>Is it a sin?</span><b>No</b></div>
+<div class="q"><span>Can men wear one?</span><b>Yes</b></div>
+<div class="q"><span>Wear it to Mass?</span><b>Yes</b></div>
+</div></div>
+<footer><div class="brand">VITACRUX</div><div class="url">Read the full answer &amp; FAQ · vitacrux.com</div></footer>
+<script>
+// A rosary worn as a necklace: a U-shaped loop of beads meeting at the centerpiece, pendant and crucifix below.
+const W=330,cx=165,y0=40,bot=230,rx=128,S=55,L=s=>[11,22,33,44].includes(s);
+// The worn loop seen from the front: the lower half of an ellipse, beads spaced evenly by arc length.
+const raw=[];for(let i=0;i<=400;i++){const a=Math.PI*i/400;raw.push({x:cx-rx*Math.cos(a),y:y0+(bot-y0)*Math.sin(a)})}
+const acc=[0];for(let i=1;i<raw.length;i++)acc.push(acc[i-1]+Math.hypot(raw[i].x-raw[i-1].x,raw[i].y-raw[i-1].y));
+const total=acc[acc.length-1],path=t=>{const want=t*total;let i=acc.findIndex(v=>v>=want);return raw[Math.max(i,0)]};
+let s=`<svg viewBox="0 0 ${W} 390">`;
+// The part that passes behind the neck.
+s+=`<path d="M ${cx-rx} ${y0} Q ${cx} ${y0-46} ${cx+rx} ${y0}" fill="none" stroke="#d6cfc2" stroke-width="1.5" stroke-dasharray="3 6"/>`;
+let d='';raw.forEach((p,i)=>d+=(i?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1));
+s+=`<path d="${d}" fill="none" stroke="#c9c1b4" stroke-width="1.5"/>`;
+for(let i=1;i<S;i++){const p=path(i/S);s+=`<circle cx="${p.x}" cy="${p.y}" r="${L(i)?8:4.7}" fill="${L(i)?'#9d583b':'#2f302b'}"/>`}
+const m={x:cx,y:bot};
+s+=`<line x1="${cx}" y1="${bot}" x2="${cx}" y2="${bot+120}" stroke="#c9c1b4" stroke-width="1.5"/>`;
+[{y:bot+30,l:1},{y:bot+52},{y:bot+68},{y:bot+84},{y:bot+106,l:1}].forEach(b=>s+=`<circle cx="${cx}" cy="${b.y}" r="${b.l?8:5.2}" fill="${b.l?'#9d583b':'#2f302b'}"/>`);
+s+=`<path d="M ${cx-13} ${bot-10} h 26 l -4 20 q -9 7 -18 0 z" fill="#c08a64" stroke="#7d4529" stroke-width="1.5"/>`;
+s+=`<g transform="translate(${cx} ${bot+118})"><rect x="-4.5" width="9" height="40" rx="1.5" fill="#2f302b"/><rect x="-14" y="10" width="28" height="8" rx="1.5" fill="#2f302b"/></g>`;
+document.getElementById('d').innerHTML=s+'</svg>';
+</script></body></html>

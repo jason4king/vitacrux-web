@@ -1,0 +1,79 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1000px;height:1500px;overflow:hidden}
+body{background:#faf8f4;color:#252924;font-family:Arial,sans-serif;position:relative}
+.frame{position:absolute;inset:28px;border:1.5px solid #c9c1b4}
+header{text-align:center;padding:54px 60px 0}
+.eyebrow{letter-spacing:.32em;font-size:17px;color:#9d583b;font-weight:700}
+h1{font-family:Georgia,serif;font-weight:500;font-size:70px;line-height:1.04;margin:14px 0 12px}
+.sub{font-size:24px;color:#5b5a52}
+.rule{width:90px;height:2px;background:#9d583b;margin:20px auto 0}
+.hero{display:flex;align-items:center;justify-content:center;gap:34px;margin-top:18px;padding:0 82px}
+.hero svg{width:400px;height:410px}
+.facts{display:flex;flex-direction:column;gap:12px}
+.fact{background:#f1ebe1;border-radius:10px;padding:12px 20px;min-width:230px}
+.fact b{display:block;font-family:Arial,sans-serif;font-weight:700;font-size:32px;color:#7d4529;line-height:1.05}
+.fact span{font-size:16.5px;color:#3f413b}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:12px 46px;padding:0 82px;margin-top:16px}
+.step{display:flex;gap:16px;align-items:flex-start}
+.n{flex:none;width:40px;height:40px;border-radius:50%;background:#252924;color:#fff;font-weight:700;font-size:19px;display:flex;align-items:center;justify-content:center}
+.step h3{font-family:Georgia,serif;font-weight:600;font-size:22px;margin:1px 0 4px}
+.step p{font-size:17.5px;line-height:1.32;color:#3f413b}
+.choirs{margin:22px 82px 0;border-top:1.5px solid #c9c1b4;padding-top:18px;text-align:center}
+.choirs h2{font-family:Georgia,serif;font-weight:500;font-size:28px;margin-bottom:14px}
+.cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.c{background:#f1ebe1;border-radius:10px;padding:14px 8px}
+.c b{display:block;font-family:Georgia,serif;font-size:20px;color:#7d4529;margin-bottom:2px}
+.c span{font-size:15px;color:#3f413b}
+footer{position:absolute;left:0;right:0;bottom:50px;text-align:center}
+footer .brand{font-family:Georgia,serif;font-size:30px;letter-spacing:.2em}
+footer .url{font-size:17px;color:#5b5a52;margin-top:6px}
+</style></head><body><div class="frame"></div>
+<header><div class="eyebrow">STEP-BY-STEP WITH PRAYERS</div><h1>How to Pray the<br>St. Michael Chaplet</h1><div class="sub">Nine salutations, one for each choir of angels</div><div class="rule"></div></header>
+<div class="hero"><div id="d"></div>
+<div class="facts">
+<div class="fact"><b>9</b><span>salutations</span></div>
+<div class="fact"><b>40</b><span>beads in all</span></div>
+<div class="fact"><b>~15 min</b><span>to pray</span></div>
+</div></div>
+<div class="steps">
+<div class="step"><div class="n">1</div><div><h3>Begin at the medal</h3><p>“O God, come to my assistance…” then the Glory Be.</p></div></div>
+<div class="step"><div class="n">4</div><div><h3>The four beads</h3><p>An Our Father each for Sts. Michael, Gabriel, Raphael and your Guardian Angel.</p></div></div>
+<div class="step"><div class="n">2</div><div><h3>First group</h3><p>The first salutation, one Our Father and three Hail Marys.</p></div></div>
+<div class="step"><div class="n">5</div><div><h3>Close</h3><p>The anthem to St. Michael and the closing prayer.</p></div></div>
+<div class="step"><div class="n">3</div><div><h3>All nine groups</h3><p>Continue the same way, one salutation per choir.</p></div></div>
+</div>
+<div class="choirs"><h2>The nine choirs of angels</h2><div class="cgrid">
+<div class="c"><b>Seraphim</b><span>Perfect charity</span></div>
+<div class="c"><b>Cherubim</b><span>Leave the ways of sin</span></div>
+<div class="c"><b>Thrones</b><span>Humility</span></div>
+<div class="c"><b>Dominions</b><span>Govern our senses</span></div>
+<div class="c"><b>Powers</b><span>Protection from temptation</span></div>
+<div class="c"><b>Virtues</b><span>Preserve us from evil</span></div>
+<div class="c"><b>Principalities</b><span>Obedience</span></div>
+<div class="c"><b>Archangels</b><span>Perseverance in faith</span></div>
+<div class="c"><b>Angels</b><span>Protection in this life</span></div>
+</div></div>
+<footer><div class="brand">VITACRUX</div><div class="url">Every prayer in full · vitacrux.com</div></footer>
+<script>
+// Chaplet: a loop of nine groups (one Our Father bead + three Hail Mary beads), joined at the bottom
+// to a short strand of four beads ending in the St. Michael medal.
+const CX=200,CY=168,R=132,SL=46,ang=k=>(90+k*360/SL)*Math.PI/180,pt=k=>({x:CX+R*Math.cos(ang(k)),y:CY+R*Math.sin(ang(k))});
+const mk=(n,x,y,tx,ty)=>`<line x1="${x}" y1="${y}" x2="${tx}" y2="${ty}" stroke="#a79f92"/><circle cx="${tx}" cy="${ty}" r="11" fill="#252924"/><text x="${tx}" y="${ty+4}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="Arial">${n}</text>`;
+const j={x:CX,y:CY+R};
+let s=`<svg viewBox="-5 15 410 420"><circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="#c9c1b4" stroke-width="1.5"/>`;
+s+=`<line x1="${j.x}" y1="${j.y}" x2="${j.x}" y2="${j.y+108}" stroke="#c9c1b4" stroke-width="1.5"/>`;
+for(let g=0;g<9;g++)for(let k=0;k<4;k++){const p=pt(1+g*5+k+0.5);s+=`<circle cx="${p.x}" cy="${p.y}" r="${k?5.5:8.5}" fill="${k?'#2f302b':'#9d583b'}"/>`}
+const four=[j.y+22,j.y+40,j.y+58,j.y+76];
+four.forEach(y=>s+=`<circle cx="${j.x}" cy="${y}" r="7" fill="#9d583b"/>`);
+const md={x:j.x,y:j.y+112};
+s+=`<circle cx="${md.x}" cy="${md.y-21}" r="4" fill="none" stroke="#7d4529" stroke-width="2"/><circle cx="${md.x}" cy="${md.y}" r="18" fill="#c08a64" stroke="#7d4529" stroke-width="2"/><circle cx="${md.x}" cy="${md.y}" r="12.5" fill="none" stroke="#7d4529" stroke-width="1"/>`;
+s+=`<rect x="${j.x-5}" y="${j.y-5}" width="10" height="10" rx="2" fill="#7d4529"/>`;
+// direction arrow along the loop
+const a1=ang(12),a2=ang(20),Ri=R-26;
+s+=`<path d="M ${CX+Ri*Math.cos(a1)} ${CY+Ri*Math.sin(a1)} A ${Ri} ${Ri} 0 0 1 ${CX+Ri*Math.cos(a2)} ${CY+Ri*Math.sin(a2)}" fill="none" stroke="#9d583b" stroke-width="1.6" marker-end="url(#ar)"/>`;
+s+=`<defs><marker id="ar" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#9d583b"/></marker></defs>`;
+const g1=pt(1.5),g9=pt(41.5);
+s+=mk(1,md.x+18,md.y,md.x+72,md.y)+mk(2,g1.x-8,g1.y,g1.x-56,g1.y+14)+mk(3,g9.x+8,g9.y,g9.x+56,g9.y+14)+mk(4,j.x+8,four[2],j.x+72,four[2]);
+document.getElementById('d').innerHTML=s+'</svg>';
+</script></body></html>
