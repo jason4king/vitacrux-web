@@ -33,11 +33,19 @@ export function installMetaPixel() {
   fbq.queue = []
   window.fbq = fbq
   window._fbq = fbq
-  const script = document.createElement("script")
-  script.async = true
-  script.src = "https://connect.facebook.net/en_US/fbevents.js"
-  document.head.appendChild(script)
   fbq("init", metaPixelId)
+  // fbevents.js (~200 KiB) is only needed to send the queued calls, so it waits until the page has
+  // loaded and the browser is idle, keeping it out of the first paint. Calls made before then
+  // (init, PageView, AddToCart...) stay in fbq.queue and are sent once it arrives.
+  const load = () => {
+    const script = document.createElement("script")
+    script.async = true
+    script.src = "https://connect.facebook.net/en_US/fbevents.js"
+    document.head.appendChild(script)
+  }
+  const whenIdle = () => { if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(load, { timeout: 3000 }); else setTimeout(load, 1500) }
+  if (document.readyState === "complete") whenIdle()
+  else window.addEventListener("load", whenIdle, { once: true })
 }
 
 export function trackMeta(event: string, params: Record<string, unknown> = {}, eventId?: string) {

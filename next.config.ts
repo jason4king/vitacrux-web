@@ -2,6 +2,9 @@ import type { NextConfig } from "next"
 
 const config: NextConfig = {
   turbopack: { root: process.cwd() },
+  // The whole stylesheet is small (~11 KiB compressed), so ship it inside the HTML instead of as
+  // render-blocking <link> requests; this speeds up first paint on mobile.
+  experimental: { inlineCss: true },
   // The early /shop catalog preview was retired; send old links to the collections page.
   async redirects() {
     return [

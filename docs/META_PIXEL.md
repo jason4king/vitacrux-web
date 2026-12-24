@@ -14,6 +14,7 @@ Set these in the server's `.env.local`, then run `npm run build`. The pixel id i
 | `META_GRAPH_API_VERSION` | Optional. Graph API version, default `v24.0`. |
 
 Without a pixel id nothing loads. Without a token, only the browser pixel runs.
+The browser pixel defines `fbq` right away, so no event is missed, but downloads `fbevents.js` only after the page has loaded and the browser is idle (at most ~3 s later); queued events are sent when it arrives.
 
 ## Events
 
