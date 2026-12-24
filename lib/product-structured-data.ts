@@ -20,6 +20,29 @@ const RETURN_POLICY = {
   merchantReturnLink: new URL("/pages/shipping-returns#guarantee", siteUrl).href,
 }
 
+// Mirrors U.S. shipping on /pages/shipping-returns: free at $39+, otherwise a flat $4.99; processed in
+// 1–3 business days, delivered 5–12 business days after shipping; no shipping to Hawaii or Alaska.
+// The rate is for buying this one item, so it follows the item's own price.
+const FREE_SHIPPING_FROM = 39
+const US_FLAT_RATE = 4.99
+function shippingDetails(price: number, currency: string) {
+  const businessDays = { "@type": "OpeningHoursSpecification", dayOfWeek: ["https://schema.org/Monday", "https://schema.org/Tuesday", "https://schema.org/Wednesday", "https://schema.org/Thursday", "https://schema.org/Friday"] }
+  return [
+    {
+      "@type": "OfferShippingDetails",
+      shippingRate: { "@type": "MonetaryAmount", value: (price >= FREE_SHIPPING_FROM ? 0 : US_FLAT_RATE).toFixed(2), currency },
+      shippingDestination: { "@type": "DefinedRegion", addressCountry: "US" },
+      deliveryTime: {
+        "@type": "ShippingDeliveryTime",
+        businessDays,
+        handlingTime: { "@type": "QuantitativeValue", minValue: 1, maxValue: 3, unitCode: "DAY" },
+        transitTime: { "@type": "QuantitativeValue", minValue: 5, maxValue: 12, unitCode: "DAY" },
+      },
+    },
+    { "@type": "OfferShippingDetails", shippingDestination: { "@type": "DefinedRegion", addressCountry: "US", addressRegion: ["HI", "AK"] }, doesNotShip: true },
+  ]
+}
+
 type Input = { product: CatalogProduct; variations: StoreVariation[]; description: string; images: string[]; currency: string }
 
 function decimal(raw: string | null | undefined) {
@@ -44,6 +67,8 @@ function offer(url: string, price: number, regular: number | null, currency: str
     ...(regular !== null && regular > price ? { priceSpecification: { "@type": "UnitPriceSpecification", priceType: "https://schema.org/StrikethroughPrice", price: regular.toFixed(2), priceCurrency: currency } } : {}),
     availability: inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
     itemCondition: "https://schema.org/NewCondition",
+    // Shipping rates are in U.S. dollars, so only add them when the offer is too.
+    ...(currency === "USD" ? { shippingDetails: shippingDetails(price, currency) } : {}),
     hasMerchantReturnPolicy: RETURN_POLICY,
   }
 }
