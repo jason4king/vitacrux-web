@@ -73,7 +73,7 @@ export default function CopperHome({ products }: { products: HomeProducts | null
     </section>
 
     {spotlight && <section className={styles.spotlight} aria-labelledby="spotlight-title">
-      <Link href={`/products/${spotlight.slug}`} className={`${styles.productImage} ${styles.spotlightImage}`} tabIndex={-1} aria-hidden="true">{spotlight.image ? <ProductListImage src={spotlight.image} secondarySrc={spotlight.secondaryImage} alt="" sizes="(max-width:800px) 90vw,45vw"/> : <span className={styles.bestSellerFallback}>V</span>}</Link>
+      <Link href={`/products/${spotlight.slug}`} className={`${styles.productImage} ${styles.spotlightImage}`} tabIndex={-1} aria-hidden="true">{spotlight.image ? <ProductListImage src={spotlight.image} secondarySrc={spotlight.secondaryImage} alt={spotlight.title} sizes="(max-width:800px) 90vw,45vw"/> : <span className={styles.bestSellerFallback}>V</span>}</Link>
       <div className={styles.spotlightContent}>
         <p className={styles.eyebrow}>{spotlight.eyebrow}</p>
         <h2 id="spotlight-title">{spotlight.title}</h2>

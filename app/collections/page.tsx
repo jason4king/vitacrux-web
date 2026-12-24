@@ -12,16 +12,17 @@ type Props = { searchParams: Promise<{ category?: string | string[]; after?: str
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const { category, after } = await searchParams
   const copy = typeof category === "string" && Object.hasOwn(collectionCopy, category) ? collectionCopy[category] : null
-  return { title: copy?.seoTitle ?? copy?.title ?? "All Collections", description: copy?.description ?? "Browse every Vitacrux collection — copper magnetic bracelets, cuffs, rings, necklaces, anklets and rosaries in one catalog.", alternates: { canonical: collectionsCanonical(copy ? category as string : null, typeof after === "string" && after.length < 512 ? after : null) } }
-}
-// Canonical for the catalog: only content-defining parameters are kept (utm_* and the like are dropped).
-// A category's first page is the same listing as its own collection page; paginated pages point to themselves.
-function collectionsCanonical(category: string | null, after: string | null) {
-  if (category && !after) return `/collections/${category}`
-  const query = new URLSearchParams()
-  if (category) query.set("category", category)
-  if (after) query.set("after", after)
-  return "/collections" + (query.size ? "?" + query.toString() : "")
+  const slug = copy ? category as string : null
+  // Cursor pages (?after=) are unstable copies of the listing, and an empty category has nothing to
+  // rank: both stay out of the index (links still followed), pointing to the clean listing URL.
+  const paginated = typeof after === "string" && after.length > 0
+  const empty = !!slug && (await readCollections().catch(() => null))?.find(item => item.slug === slug)?.products.nodes.length === 0
+  return {
+    title: copy?.seoTitle ?? copy?.title ?? "All Collections",
+    description: copy?.description ?? "Browse every Vitacrux collection — copper magnetic bracelets, cuffs, rings, necklaces, anklets and rosaries in one catalog.",
+    alternates: { canonical: slug ? `/collections/${slug}` : "/collections" },
+    ...(paginated || empty ? { robots: { index: false, follow: true } } : {}),
+  }
 }
 export default async function CollectionsPage({ searchParams }: Props) {
   const params = await searchParams

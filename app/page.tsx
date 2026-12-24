@@ -20,7 +20,10 @@ export default async function HomePage() {
   const structured = {
     "@context": "https://schema.org",
     "@graph": [
-      { "@type": "Organization", "@id": `${home}#organization`, name: "Vitacrux", url: home, logo: new URL("/logo-512.png", siteUrl).href, email: "service@vitacrux.com", slogan: "Copper · Character · Faith" },
+      { "@type": "Organization", "@id": `${home}#organization`, name: "Vitacrux", url: home, logo: new URL("/logo-512.png", siteUrl).href, email: "service@vitacrux.com", slogan: "Copper · Character · Faith",
+        // Official accounts, also linked in the site footer.
+        sameAs: ["https://www.facebook.com/vitacrux", "https://www.instagram.com/vitacrux_us/", "https://www.pinterest.com/vitacrux/", "https://www.tiktok.com/@bestjewelry4u"],
+        contactPoint: { "@type": "ContactPoint", contactType: "customer service", email: "service@vitacrux.com", telephone: "+1-650-380-5196", areaServed: "US", availableLanguage: "English" } },
       { "@type": "WebSite", "@id": `${home}#website`, name: "Vitacrux", url: home, publisher: { "@id": `${home}#organization` }, inLanguage: "en-US" },
     ],
   }

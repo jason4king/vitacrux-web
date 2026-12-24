@@ -2,7 +2,7 @@ export type SupportSection = { id: string; title: string; text: string; more?: s
 export type SupportPage = { title: string; seoTitle?: string; description?: string; eyebrow: string; intro: string; sections: SupportSection[]; draft?: boolean; kind?: "care" | "sizing" | "contact" | "faq" | "about" | "sitemap"; action?: { label: string; subject: string } }
 
 export const supportPages: Record<string, SupportPage> = {
-  "site-map": { title: "Sitemap", eyebrow: "EXPLORE VITACRUX", intro: "Find your way to our collection, account pages, and helpful guides.", sections: [], kind: "sitemap" },
+  "site-map": { title: "Sitemap", eyebrow: "EXPLORE VITACRUX", intro: "Find your way to our collections, guides and help pages.", sections: [], kind: "sitemap" },
   "shipping-returns": {
     title: "Shipping & Returns", eyebrow: "ORDER SUPPORT",
     description: "Free U.S. shipping over $39, $5.99 international shipping, import duties, delivery times, tracking, our 60-day risk-free guarantee, returns and the 1-year Vitacrux warranty.",
