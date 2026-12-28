@@ -12,9 +12,18 @@
 
 The frontend is read-only and uses the local WordPress public REST API. No administrator password or REST secret is needed. The existing WordPress “View post” link still opens WordPress; use the Next.js `/blog/<slug>` URL to review the storefront article. Draft preview and comments are not connected.
 
+## Product cards in an article
+
+Add a paragraph block that contains only this text (slug, then an optional short name):
+
+`[product-cards: product-slug | Short name; other-slug | Short name]`
+
+The storefront replaces it with cards. Image, price, stock and wrist range are read from WooCommerce; the wrist range comes from wording such as `fits 6.25″–8.75″ wrists` in the short description and is left out when missing.
+
 ## SEO and preview
 
 - Article title, excerpt, featured image and timestamps drive metadata, social cards, BlogPosting and breadcrumb structured data.
+- To give one article its own search title and description, add its slug to `articleSeo` in `lib/blog.ts`. Otherwise the description is the first 160 characters of the excerpt, so keep excerpts to 160 characters or fewer.
 - Published blog URLs appear at `/blog/sitemap.xml`.
 - `SITE_URL` (server-side environment variable) determines canonical/schema/sitemap URLs. It defaults to `http://127.0.0.1:3200` for local development. Configure the public origin on deployment.
 - The existing site-wide preview `noindex` and robots exclusion remain enabled. Production indexing requires a separate launch change; this work does not publish or enable indexing.

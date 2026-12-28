@@ -71,6 +71,17 @@ const topicHeadings: Record<string, string> = {
 export function blogTopicHeading(category: BlogCategory) {
   return topicHeadings[category.slug] ?? category.name
 }
+// Search title and description for articles whose H1 or excerpt doesn't suit search results.
+// Everything else falls back to the article title and the first 160 characters of the excerpt.
+const articleSeo: Record<string, { title: string; description: string }> = {
+  "which-wrist-to-wear-copper-bracelet": {
+    title: "Copper Bracelet: Left or Right Wrist? (Men & Women)",
+    description: "Left or right? Most people wear a copper bracelet on their non-dominant wrist, but there is no rule. Tips for men, women, watches and magnetic styles.",
+  },
+}
+export function blogSeo(post: BlogPost) {
+  return Object.hasOwn(articleSeo, post.slug) ? articleSeo[post.slug] : { title: post.title, description: post.excerpt.slice(0, 160) }
+}
 export function blogDate(date: string) {
   return new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(date))
 }

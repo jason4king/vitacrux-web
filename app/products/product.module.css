@@ -6,7 +6,7 @@
 .lower { margin-top:65px; padding:45px; background:#eee8dd; display:grid; grid-template-columns:1fr 1fr; gap:55px; }.lower h2 { font:500 32px/1.2 var(--font-display),Georgia,serif; margin:0 0 20px; }.lower p { font-size:17px; color:#5b6253; }.lower a { text-underline-offset:5px; }.footer { padding:30px 5%; background:#252924; color:#eee8dd; font-size:14px; display:flex; justify-content:space-between; gap:25px; }
 .page :is(a,button,summary):focus-visible { outline:3px solid #9d583b; outline-offset:4px; }
 .series { margin:24px 0 22px; }
-.series h2 { margin:0 0 12px; color:#34362f; font:500 16px/1.35 var(--font-body),Arial,sans-serif; }
+.seriesLabel { margin:0 0 12px; color:#34362f; font:500 16px/1.35 var(--font-body),Arial,sans-serif; }
 .seriesGrid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:10px; }
 .seriesItem { display:block; min-width:0; padding:3px; border:1px solid #dedbd3; background:#fff; text-decoration:none; transition:border-color .15s ease, box-shadow .15s ease; }
 .seriesItem:hover { border-color:#9d583b; }

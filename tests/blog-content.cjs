@@ -13,7 +13,7 @@ function load(relative) {
   mod._compile(ts.transpileModule(fs.readFileSync(filename, 'utf8'), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, esModuleInterop: true } }).outputText, filename)
   return mod.exports
 }
-const { blogText, sanitizeBlogHtml, readingMinutes } = load('../lib/blog-content.ts')
+const { blogText, sanitizeBlogHtml, readingMinutes, articleParts, wristRange } = load('../lib/blog-content.ts')
 const cleaned = sanitizeBlogHtml('<h1>Guide</h1><p>Hello <strong>copper</strong>.</p><script>alert(1)</script><iframe src="https://bad.example"></iframe><a href="javascript:alert(1)" onclick="alert(1)">Bad</a><img src="data:text/html,bad" onerror="alert(1)"><img src="https://example.com/copper.jpg" alt="Copper"><form><input name="password"></form>')
 assert.ok(cleaned.includes('<h2>Guide</h2>'))
 assert.ok(cleaned.includes('<strong>copper</strong>'))
@@ -22,4 +22,8 @@ assert.ok(!/script|iframe|javascript:|onerror|onclick|data:text|<form|<input/.te
 assert.equal(blogText('<p>Copper &amp; care</p><script>secret()</script>'), 'Copper & care')
 assert.equal(readingMinutes('<p>' + 'word '.repeat(441) + '</p>'), 3)
 assert.equal(readingMinutes(''), 1)
+assert.deepEqual(articleParts('<p>A</p>'), [{ html: '<p>A</p>' }])
+assert.deepEqual(articleParts(sanitizeBlogHtml('<p>A</p><p>[product-cards: one-two | Copper &amp; Co; Bad Slug; three]</p><p>B</p>')), [{ html: '<p>A</p>' }, { cards: [{ slug: 'one-two', label: 'Copper & Co' }, { slug: 'three', label: '' }] }, { html: '<p>B</p>' }])
+assert.equal(wristRange('adjustable to fit 5.75″–8.0″ wrists.'), '5.75″–8.0″')
+assert.equal(wristRange('8mm beads'), null)
 console.log('PASS: article formatting, safe images, blocked executable markup/URLs, text decoding and reading time')

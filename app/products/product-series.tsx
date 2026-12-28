@@ -3,16 +3,7 @@ import Link from "next/link"
 import { publicImage, readProductSeries, type CatalogProduct } from "@/lib/woo/catalog"
 import styles from "./product.module.css"
 
-// The heading shows only the text after the "style-family-" prefix, whether the prefix
-// was typed into the tag's Name or only exists in its slug.
-const STYLE_FAMILY_PREFIX = /^\s*style[-_ ]family[-_ ]*/i
-function seriesHeading(name: string | null, tag: string) {
-  if (tag === "style-family-3x-strength-legacy" && (!name || name === tag)) return "3X Strength: Legacy"
-  const label = (name ?? "").replace(STYLE_FAMILY_PREFIX, "").trim()
-  return label || tag.replace(/^style-family-/, "").replace(/-/g, " ")
-}
-
-export default async function ProductSeries({ tag, label, currentSlug }: { tag: string | null; label: string | null; currentSlug: string }) {
+export default async function ProductSeries({ tag, currentSlug }: { tag: string | null; currentSlug: string }) {
   if (!tag || !/^style-family-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(tag)) return null
 
   let products: CatalogProduct[]
@@ -25,7 +16,7 @@ export default async function ProductSeries({ tag, label, currentSlug }: { tag: 
   if (products.length < 2) return null
 
   return <section className={styles.series} aria-labelledby="product-series-title">
-    <h2 id="product-series-title">{seriesHeading(label, tag)}</h2>
+    <p id="product-series-title" className={styles.seriesLabel}>More styles</p>
     <div className={styles.seriesGrid}>
       {products.map(product => {
         const slug = product.slug!

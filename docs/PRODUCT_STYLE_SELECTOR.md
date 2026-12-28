@@ -4,12 +4,12 @@ The product detail page can show a grid of linked styles when WooCommerce produc
 
 ## Configure a family in local WooCommerce
 
-1. In **Products → Tags**, create a tag named `style-family-3x-strength-legacy` with the same slug. The frontend displays this family's heading as `3X Strength: Legacy`.
+1. In **Products → Tags**, create a tag named `style-family-3x-strength-legacy` with the same slug.
 2. Add that same tag to each distinct product in the family.
 3. Set a real product image for each product. The selector uses the product's WooCommerce featured image and links to its product slug.
 4. Keep the family to 50 products or fewer; the current read-only GraphQL query fetches up to 50 members.
 
-The selector appears only when at least two tagged products are returned. It uses the tag name as its heading, highlights the product currently being viewed, and gives products without a featured image a labeled placeholder. No products are inferred from shared categories or similar names.
+The selector appears only when at least two tagged products are returned. It is labeled "More styles" (plain text, not a heading; the tag name is never shown), highlights the product currently being viewed, and gives products without a featured image a labeled placeholder. No products are inferred from shared categories or similar names.
 
 ## Local verification
 
