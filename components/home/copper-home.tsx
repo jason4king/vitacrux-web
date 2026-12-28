@@ -22,7 +22,7 @@ function matchesFilter(item: HomeProduct, filter: CollectionFilter) {
   if (filter === null) return item.bracelet || item.hematite
   return item.bracelet && item.style === filter
 }
-const collectionLimit = 6
+const collectionLimit = 9
 const bestSellerTabCopy: Record<HomeBestSellerTab, { label: string; link: string; href: string }> = {
   men: { label: "MEN'S COPPER BRACELETS", link: "Shop copper bracelets for men", href: "/collections/men" },
   women: { label: "WOMEN'S COPPER BRACELETS", link: "Shop copper bracelets for women", href: "/collections/women" },
