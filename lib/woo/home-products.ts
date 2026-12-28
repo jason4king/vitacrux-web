@@ -25,16 +25,19 @@ export type HomeSpotlight = HomeProduct & { eyebrow: string; title: string; copy
 export type HomeProducts = { bestSellers: HomeBestSellers; collection: HomeProduct[]; spotlight: HomeSpotlight | null }
 
 const braceletCategory = "copper-magnetic-bracelets"
+const cuffCategory = "cuff-bracelets"
 const faithCategory = "faith-collection"
 const hematiteCategory = "magnetic-hematite-bracelets"
 const rosaryCategory = "rosaries"
 const inCategory = (product: CatalogProduct, slug: string) => !!product.productCategories?.nodes.some(category => category.slug === slug)
+// Non-magnetic copper cuffs are filed only under Cuff Bracelets, not under Copper Magnetic Bracelets.
+const isCopperBracelet = (product: CatalogProduct) => inCategory(product, braceletCategory) || inCategory(product, cuffCategory)
 
 function toHomeProduct(product: CatalogProduct): HomeProduct {
   const { primary, secondary } = productListImages(product)
   const price = catalogPricePresentation(product)
   const slugs = product.productCategories?.nodes.map(category => category.slug) ?? []
-  const style: HomeProductStyle = slugs.includes("link-bracelets") ? "link" : slugs.includes("cuff-bracelets") ? "cuff" : "other"
+  const style: HomeProductStyle = slugs.includes("link-bracelets") ? "link" : slugs.includes(cuffCategory) ? "cuff" : "other"
   return {
     id: product.databaseId,
     name: product.name ?? "Copper bracelet",
@@ -43,7 +46,7 @@ function toHomeProduct(product: CatalogProduct): HomeProduct {
     secondaryImage: secondary,
     alt: product.image?.altText || product.name || "Copper bracelet",
     style,
-    bracelet: slugs.includes(braceletCategory),
+    bracelet: isCopperBracelet(product),
     faith: slugs.includes(faithCategory),
     hematite: slugs.includes(hematiteCategory),
     type: style === "link" ? "Link bracelet" : style === "cuff" ? "Cuff bracelet" : slugs.includes("rosaries") ? "Rosary" : slugs.includes(hematiteCategory) ? "Hematite bracelet" : "Copper bracelet",
@@ -60,13 +63,13 @@ export async function readHomeProducts(bestSellerLimit = 3): Promise<HomeProduct
   const catalog = await readAudienceProducts().catch(() => null)
   if (!catalog) return null
   const pool = catalog
-    .filter(product => product.slug && product.stockStatus !== "OUT_OF_STOCK" && [braceletCategory, faithCategory, hematiteCategory].some(slug => inCategory(product, slug)))
+    .filter(product => product.slug && product.stockStatus !== "OUT_OF_STOCK" && (isCopperBracelet(product) || inCategory(product, faithCategory) || inCategory(product, hematiteCategory)))
     .map((product, index) => ({ product, index }))
     .sort((a, b) => Number(!!b.product.featured) - Number(!!a.product.featured)
       || (a.product.featured && b.product.featured ? (b.product.menuOrder ?? 0) - (a.product.menuOrder ?? 0) : 0)
       || a.index - b.index)
     .map(({ product }) => product)
-  const bracelets = pool.filter(product => inCategory(product, braceletCategory))
+  const bracelets = pool.filter(isCopperBracelet)
   const pick = (audience: "men" | "women") => bracelets.filter(product => matchesAudience(product, audience)).slice(0, bestSellerLimit)
   const men = pick("men"), women = pick("women")
   // The promoted product (lib/woo/spotlight.ts) leads the rosaries tab when it is a rosary.
